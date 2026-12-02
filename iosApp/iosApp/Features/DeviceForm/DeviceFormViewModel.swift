@@ -17,10 +17,16 @@ final class DeviceFormViewModel: ObservableObject {
 
     private let service: DeviceFormService
     private let onSaved: () -> Void
+    private let onCancel: () -> Void
 
     // MARK: - Init
 
-    init(service: DeviceFormService, onSaved: @escaping () -> Void = {}) {
+    init(
+        service: DeviceFormService,
+        onSaved: @escaping () -> Void = {},
+        onCancel: @escaping () -> Void = {}
+    ) {
+        self.onCancel = onCancel
         self.service = service
         self.onSaved = onSaved
     }
@@ -29,6 +35,10 @@ final class DeviceFormViewModel: ObservableObject {
 
     func errorMessage(for field: DeviceFormField) -> String? {
         issues[field]?.message(for: field)
+    }
+
+    func cancel() {
+        onCancel()
     }
 
     /// Valida antes de enviar; erros de campo bloqueiam o envio e só o que a API recusar vira erro geral.

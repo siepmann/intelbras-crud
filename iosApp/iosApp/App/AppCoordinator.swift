@@ -28,7 +28,11 @@ final class AppCoordinator: ObservableObject {
     }
 
     func makeDeviceFormViewModel() -> DeviceFormViewModel {
-        DeviceFormViewModel(service: formService(), onSaved: { [weak self] in self?.path.removeLast() })
+        DeviceFormViewModel(
+            service: formService(),
+            onSaved: { [weak self] in self?.path.removeLast() },
+            onCancel: { [weak self] in self?.path.removeLast() }
+        )
     }
 
     /// Info, editar e excluir ganham destino nas features F6 a F8.

@@ -7,7 +7,7 @@ final class DeviceActionsSheetTestCase: XCTestCase {
 
     // MARK: - Properties
 
-    private let size = CGSize(width: 393, height: 320)
+    private let size = CGSize(width: 393, height: 340)
 
     // MARK: - Snapshots
 

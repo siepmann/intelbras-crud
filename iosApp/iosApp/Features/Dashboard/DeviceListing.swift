@@ -40,7 +40,11 @@ struct SharedDeviceListing: DeviceListing {
         switch onEnum(of: device) {
         case .alarm(let alarm):
             return DeviceRowModel(
-                id: alarm.id, name: alarm.name, subtitle: alarm.macAddress, kind: .alarm, isFavorite: alarm.isFavorite
+                id: alarm.id,
+                name: alarm.name,
+                subtitle: DeviceValidator.shared.formatMac(mac: alarm.macAddress),
+                kind: .alarm,
+                isFavorite: alarm.isFavorite
             )
         case .video(let video):
             return DeviceRowModel(

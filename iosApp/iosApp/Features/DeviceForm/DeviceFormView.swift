@@ -4,7 +4,9 @@ struct DeviceFormView: View {
     @ObservedObject var viewModel: DeviceFormViewModel
 
     var body: some View {
-        VStack(spacing: 0) {
+        VStack(alignment: .leading, spacing: 0) {
+            header
+
             ScrollView {
                 VStack(alignment: .leading, spacing: AppSpacing.lg) {
                     kindPicker
@@ -18,32 +20,69 @@ struct DeviceFormView: View {
                 .padding(.vertical, AppSpacing.lg)
             }
             .scrollDismissesKeyboard(.interactively)
-
-            saveButton
         }
         .foregroundStyle(AppColor.textPrimary)
         .padding(.horizontal, AppSpacing.lg)
         .background(AppColor.background.ignoresSafeArea())
-        .navigationTitle("Adicionar dispositivo")
-        .navigationBarTitleDisplayMode(.inline)
+        .toolbar(.hidden, for: .navigationBar)
+    }
+
+    private var header: some View {
+        HStack(spacing: AppSpacing.md) {
+            Button(action: viewModel.cancel) {
+                Image("ic_close")
+                    .frame(width: AppSize.minTouchTarget, height: AppSize.minTouchTarget)
+            }
+            .accessibilityLabel("Fechar")
+
+            Text("Novo dispositivo")
+                .font(.app(20, .semibold))
+                .accessibilityAddTraits(.isHeader)
+
+            Spacer()
+
+            Button { Task { await viewModel.submit() } } label: {
+                if viewModel.isSaving {
+                    ProgressView().tint(AppColor.primary)
+                } else {
+                    Text("Salvar").font(.app(16, .semibold))
+                }
+            }
+            .foregroundStyle(AppColor.primary)
+            .frame(minWidth: AppSize.minTouchTarget, minHeight: AppSize.minTouchTarget)
+            .disabled(viewModel.isSaving)
+        }
+        .padding(.top, AppSpacing.sm)
     }
 
     private var kindPicker: some View {
-        HStack(spacing: AppSpacing.sm) {
-            ForEach([DeviceKind.alarm, .video], id: \.self) { kind in
-                let isSelected = viewModel.input.kind == kind
-                Button { viewModel.input.kind = kind } label: {
-                    Text(kind.title)
-                        .font(.app(14))
-                        .padding(.horizontal, 14)
-                        .frame(minHeight: AppSize.chip)
-                        .foregroundStyle(isSelected ? AppColor.primary : AppColor.textPrimary)
-                        .background(isSelected ? AppColor.primarySoft : AppColor.surfaceStrong, in: Capsule())
-                }
-                .buttonStyle(.plain)
-                .accessibilityAddTraits(isSelected ? .isSelected : [])
+        VStack(alignment: .leading, spacing: AppSpacing.sm) {
+            Text("Tipo de dispositivo")
+                .font(.app(14, .semibold))
+
+            HStack(spacing: 0) {
+                segment(title: "Alarme", kind: .alarm)
+                segment(title: "Vídeo", kind: .video)
             }
+            .padding(4)
+            .background(AppColor.surfaceStrong, in: RoundedRectangle(cornerRadius: AppRadius.card))
         }
+    }
+
+    private func segment(title: String, kind: DeviceKind) -> some View {
+        let isSelected = viewModel.input.kind == kind
+        return Button { viewModel.input.kind = kind } label: {
+            Text(title)
+                .font(.app(14, .semibold))
+                .foregroundStyle(isSelected ? AppColor.primary : AppColor.textPrimary)
+                .frame(maxWidth: .infinity, minHeight: 40)
+                .background(
+                    isSelected ? AppColor.background : .clear,
+                    in: RoundedRectangle(cornerRadius: AppRadius.card)
+                )
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 
     @ViewBuilder
@@ -87,23 +126,6 @@ struct DeviceFormView: View {
                 isRevealed: $viewModel.isPasswordVisible
             )
         }
-    }
-
-    private var saveButton: some View {
-        Button { Task { await viewModel.submit() } } label: {
-            Group {
-                if viewModel.isSaving {
-                    ProgressView().tint(AppColor.textOnDark)
-                } else {
-                    Text("Salvar").font(.app(16, .semibold))
-                }
-            }
-            .foregroundStyle(AppColor.textOnDark)
-            .frame(maxWidth: .infinity, minHeight: AppSize.field)
-            .background(AppColor.primary, in: Capsule())
-        }
-        .disabled(viewModel.isSaving)
-        .padding(.vertical, AppSpacing.lg)
     }
 }
 

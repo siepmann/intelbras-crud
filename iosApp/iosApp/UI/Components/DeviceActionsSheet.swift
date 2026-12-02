@@ -3,52 +3,61 @@ import SwiftUI
 enum DeviceAction: Equatable, CaseIterable {
     case info
     case edit
-    case delete
     case toggleFavorite
+    case delete
 }
 
-/// Bottom sheet com as ações de um dispositivo.
+/// Bottom sheet com as ações de um dispositivo; o título é o tipo (Alarme ou Câmera).
 struct DeviceActionsSheet: View {
     let device: DeviceRowModel
     let onSelect: (DeviceAction) -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text(device.name)
-                .font(.app(18, .semibold))
-                .lineLimit(1)
-                .padding(.horizontal, AppSpacing.lg)
-                .padding(.vertical, AppSpacing.md)
+            Text(device.kind.title)
+                .font(.app(16, .semibold))
+                .frame(maxWidth: .infinity)
+                .padding(.top, AppSpacing.xl)
+                .padding(.bottom, AppSpacing.xl)
                 .accessibilityAddTraits(.isHeader)
 
             ForEach(DeviceAction.allCases, id: \.self) { action in
-                Button { onSelect(action) } label: {
-                    HStack(spacing: AppSpacing.md) {
-                        Image(icon(for: action))
-                            .frame(width: AppSize.icon, height: AppSize.icon)
-                        Text(title(for: action))
-                            .font(.app(16))
-                        Spacer()
-                    }
-                    .padding(.horizontal, AppSpacing.lg)
-                    .frame(minHeight: AppSize.field)
-                    .contentShape(Rectangle())
+                if action == .delete {
+                    Rectangle()
+                        .fill(AppColor.surfaceStrong)
+                        .frame(height: 1)
+                        .padding(.horizontal, AppSpacing.lg)
                 }
-                .foregroundStyle(action == .delete ? AppColor.error : AppColor.textPrimary)
+                row(for: action)
             }
         }
-        .padding(.top, AppSpacing.sm)
-        .padding(.bottom, AppSpacing.lg)
+        .padding(.bottom, AppSpacing.xl)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(AppColor.background)
+    }
+
+    private func row(for action: DeviceAction) -> some View {
+        Button { onSelect(action) } label: {
+            HStack(spacing: AppSpacing.lg) {
+                Image(icon(for: action))
+                    .frame(width: AppSize.icon, height: AppSize.icon)
+                Text(title(for: action))
+                    .font(.app(16))
+                Spacer()
+            }
+            .padding(.horizontal, AppSpacing.xl)
+            .frame(minHeight: 56)
+            .contentShape(Rectangle())
+        }
+        .foregroundStyle(action == .delete ? AppColor.error : AppColor.textPrimary)
     }
 
     private func title(for action: DeviceAction) -> String {
         switch action {
         case .info: return "Informações"
-        case .edit: return "Editar"
-        case .delete: return "Excluir"
-        case .toggleFavorite: return device.isFavorite ? "Remover dos favoritos" : "Favoritar"
+        case .edit: return "Editar dispositivo"
+        case .toggleFavorite: return device.isFavorite ? "Remover favorito" : "Marcar favorito"
+        case .delete: return "Remover dispositivo"
         }
     }
 
@@ -56,8 +65,8 @@ struct DeviceActionsSheet: View {
         switch action {
         case .info: return "ic_info"
         case .edit: return "ic_edit"
-        case .delete: return "ic_delete"
         case .toggleFavorite: return device.isFavorite ? "ic_unbookmark" : "ic_bookmark"
+        case .delete: return "ic_delete"
         }
     }
 }

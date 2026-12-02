@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Campo de formulário com título, mensagem de erro e, opcionalmente, botão de mostrar/ocultar o texto.
+/// Campo de formulário com o título como *placeholder*, mensagem de erro e, opcionalmente, botão de mostrar/ocultar o texto.
 struct AppTextField: View {
     let title: String
     @Binding var text: String
@@ -30,46 +30,56 @@ struct AppTextField: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: AppSpacing.xs) {
-            Text(title)
-                .font(.app(14, .semibold))
-
             HStack(spacing: AppSpacing.sm) {
                 input
                 if isSecure {
                     Button { isRevealed.toggle() } label: {
-                        Image(systemName: isRevealed ? "eye.slash" : "eye")
+                        revealIcon
+                            .foregroundStyle(AppColor.textSecondary)
                             .frame(width: AppSize.minTouchTarget, height: AppSize.minTouchTarget)
                     }
                     .accessibilityLabel(isRevealed ? "Ocultar senha" : "Mostrar senha")
                 }
             }
             .padding(.leading, AppSpacing.lg)
-            .padding(.trailing, isSecure ? 0 : AppSpacing.lg)
-            .frame(minHeight: AppSize.field)
-            .background(AppColor.surface, in: RoundedRectangle(cornerRadius: AppRadius.card))
+            .padding(.trailing, isSecure ? AppSpacing.xs : AppSpacing.lg)
+            .frame(minHeight: 56)
+            .background(AppColor.background, in: RoundedRectangle(cornerRadius: AppRadius.card))
             .overlay(
                 RoundedRectangle(cornerRadius: AppRadius.card)
-                    .stroke(error == nil ? AppColor.borderMedium : AppColor.error, lineWidth: 1)
+                    .stroke(error == nil ? AppColor.borderField : AppColor.error, lineWidth: 1)
             )
 
             if let error {
                 Text(error)
                     .font(.app(12))
                     .foregroundStyle(AppColor.error)
-                    .accessibilityIdentifier("\(title)-error")
             }
         }
         .foregroundStyle(AppColor.textPrimary)
     }
 
     @ViewBuilder
+    private var revealIcon: some View {
+        if isRevealed {
+            Image(systemName: "eye")
+        } else {
+            Image("ic_visibility_off")
+        }
+    }
+
+    private var placeholder: Text {
+        Text(title).foregroundColor(AppColor.textSecondary)
+    }
+
+    @ViewBuilder
     private var input: some View {
         if isSecure && !isRevealed {
-            SecureField("", text: $text)
+            SecureField("", text: $text, prompt: placeholder)
                 .font(.app(16))
                 .keyboardType(keyboard)
         } else {
-            TextField("", text: $text)
+            TextField("", text: $text, prompt: placeholder)
                 .font(.app(16))
                 .keyboardType(keyboard)
                 .textInputAutocapitalization(autocapitalization)
@@ -81,7 +91,7 @@ struct AppTextField: View {
 #Preview("AppTextField") {
     VStack {
         AppTextField(title: "Nome", text: .constant("Central Sala"))
-        AppTextField(title: "Senha", text: .constant("123"), error: "A senha deve ter 4 ou 6 dígitos", isSecure: true)
+        AppTextField(title: "Senha", text: .constant(""), error: "A senha deve ter 4 ou 6 dígitos", isSecure: true)
     }
     .padding()
 }

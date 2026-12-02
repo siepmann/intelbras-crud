@@ -10,6 +10,7 @@ enum AppColor {
     static let surface = Color(hex: 0xFAFAFA)
     static let surfaceStrong = Color(hex: 0xF1F1F1)
     static let borderMedium = Color(hex: 0xDEDFE0)
+    static let borderField = Color(hex: 0x8CAAB0)
     static let borderButton = Color(hex: 0xBEC2C4)
     static let error = Color(hex: 0xD72736)
     static let surfaceDark = Color(hex: 0x1A1B1D)
