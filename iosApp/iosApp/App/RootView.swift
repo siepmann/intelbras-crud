@@ -12,6 +12,8 @@ struct RootView: View {
                         DeviceFormScreen(viewModel: coordinator.makeDeviceFormViewModel())
                     case .editDevice(let id):
                         DeviceFormScreen(viewModel: coordinator.makeDeviceFormViewModel(mode: .edit(id: id)))
+                    case .details(let id):
+                        DeviceDetailsScreen(viewModel: coordinator.makeDeviceDetailsViewModel(id: id))
                     }
                 }
         }

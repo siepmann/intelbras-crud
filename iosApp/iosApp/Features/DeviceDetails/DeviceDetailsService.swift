@@ -1,0 +1,55 @@
+import SharedLogic
+
+/// Contrato entre a tela de informações e o módulo compartilhado; `nil` significa dispositivo inexistente.
+protocol DeviceDetailsService {
+    func observeDevice(id: String) -> AsyncStream<DeviceDetailsModel?>
+}
+
+struct SharedDeviceDetailsService: DeviceDetailsService {
+    private let repository: DeviceRepository
+
+    init(repository: DeviceRepository = SharedLogicIosKt.sharedDeviceRepository()) {
+        self.repository = repository
+    }
+
+    func observeDevice(id: String) -> AsyncStream<DeviceDetailsModel?> {
+        let repository = repository
+        return AsyncStream { continuation in
+            let task = Task {
+                for await device in repository.observeDevice(id: id) {
+                    continuation.yield(device.map(Self.makeModel))
+                }
+                continuation.finish()
+            }
+            continuation.onTermination = { _ in task.cancel() }
+        }
+    }
+
+    private static func makeModel(from device: Device) -> DeviceDetailsModel {
+        switch onEnum(of: device) {
+        case .alarm(let alarm):
+            return DeviceDetailsModel(
+                name: alarm.name,
+                kind: .alarm,
+                rows: [
+                    DeviceDetailRow(label: "Tipo", value: "Alarme"),
+                    DeviceDetailRow(
+                        label: "MAC Address",
+                        value: DeviceValidator.shared.formatMac(mac: alarm.macAddress),
+                        isCopyable: true
+                    )
+                ]
+            )
+        case .video(let video):
+            return DeviceDetailsModel(
+                name: video.name,
+                kind: .video,
+                rows: [
+                    DeviceDetailRow(label: "Tipo", value: "Vídeo"),
+                    DeviceDetailRow(label: "Número de série", value: video.serial, isCopyable: true),
+                    DeviceDetailRow(label: "Usuário", value: video.username)
+                ]
+            )
+        }
+    }
+}

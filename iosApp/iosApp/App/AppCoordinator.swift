@@ -4,6 +4,7 @@ import SwiftUI
 enum AppRoute: Hashable {
     case addDevice
     case editDevice(id: String)
+    case details(id: String)
 }
 
 /// Dono da navegação e da criação dos ViewModels.
@@ -19,13 +20,16 @@ final class AppCoordinator: ObservableObject {
 
     private let listing: DeviceListing
     private let formService: () -> DeviceFormService
+    private let detailsService: () -> DeviceDetailsService
 
     init(
         listing: DeviceListing = SharedDeviceListing(),
-        formService: @escaping () -> DeviceFormService = { SharedDeviceFormService() }
+        formService: @escaping () -> DeviceFormService = { SharedDeviceFormService() },
+        detailsService: @escaping () -> DeviceDetailsService = { SharedDeviceDetailsService() }
     ) {
         self.listing = listing
         self.formService = formService
+        self.detailsService = detailsService
     }
 
     func makeDeviceFormViewModel(mode: DeviceFormMode = .create) -> DeviceFormViewModel {
@@ -37,8 +41,16 @@ final class AppCoordinator: ObservableObject {
         )
     }
 
-    /// Info e excluir ganham destino nas features F7 e F8.
+    func makeDeviceDetailsViewModel(id: String) -> DeviceDetailsViewModel {
+        DeviceDetailsViewModel(id: id, service: detailsService(), onBack: { [weak self] in self?.path.removeLast() })
+    }
+
+    /// Excluir é tratado pelo próprio dashboard (confirmação); aqui ficam as ações que navegam.
     private func handle(_ action: DeviceAction, for device: DeviceRowModel) {
-        if action == .edit { path.append(.editDevice(id: device.id)) }
+        switch action {
+        case .edit: path.append(.editDevice(id: device.id))
+        case .info: path.append(.details(id: device.id))
+        case .toggleFavorite, .delete: break
+        }
     }
 }
