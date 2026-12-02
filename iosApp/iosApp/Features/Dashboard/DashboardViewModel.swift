@@ -27,6 +27,7 @@ final class DashboardViewModel: ObservableObject {
     @Published private(set) var deleteTarget: DeviceRowModel?
     @Published private(set) var isDeleting = false
     @Published private(set) var syncSummary = SyncSummaryModel.none
+    @Published private(set) var totalCount = 0
     @Published private var devices: [DeviceRowModel]?
     @Published private var isSyncing = true
     @Published private var syncError: String?
@@ -77,6 +78,13 @@ final class DashboardViewModel: ObservableObject {
     func observe() async {
         for await devices in listing.observeDevices(query: criteria.query, filter: criteria.filter) {
             self.devices = devices
+        }
+    }
+
+    /// O contador do cabeçalho é sempre o total salvo, mesmo com busca ou filtro ativos.
+    func observeTotalCount() async {
+        for await count in listing.observeTotalCount() {
+            totalCount = count
         }
     }
 

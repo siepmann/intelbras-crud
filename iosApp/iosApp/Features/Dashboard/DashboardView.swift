@@ -10,6 +10,7 @@ struct DashboardView: View {
     var body: some View {
         DashboardContent(
             state: viewModel.state,
+            totalCount: viewModel.totalCount,
             syncSummary: viewModel.syncSummary,
             searchText: Binding(get: { viewModel.searchText }, set: viewModel.updateSearchText),
             filter: Binding(get: { viewModel.criteria.filter }, set: viewModel.select(filter:)),
@@ -37,6 +38,7 @@ struct DashboardView: View {
         .toolbar(.hidden, for: .navigationBar)
         .task(id: viewModel.criteria) { await viewModel.observe() }
         .task { await viewModel.refresh() }
+        .task { await viewModel.observeTotalCount() }
         .task { await viewModel.observeSyncSummary() }
     }
 
@@ -48,6 +50,7 @@ struct DashboardView: View {
 /// Parte sem estado da tela, usada também nos testes de snapshot.
 struct DashboardContent: View {
     let state: DashboardViewModel.State
+    var totalCount = 0
     var syncSummary = SyncSummaryModel.none
     @Binding var searchText: String
     @Binding var filter: DeviceFilterOption
@@ -135,12 +138,12 @@ struct DashboardContent: View {
     /// Um espaço (e não "") mantém a altura da linha e evita salto no layout.
     private var deviceCount: String {
         switch state {
-        case .content(let rows, _):
-            var parts = [Strings.Dashboard.devices(rows.count).string]
+        case .content, .noResults:
+            var parts = totalCount > 0 ? [Strings.Dashboard.devices(totalCount).string] : []
             if syncSummary.pending > 0 { parts.append(Strings.Dashboard.pending(syncSummary.pending).string) }
             if syncSummary.failed > 0 { parts.append(Strings.Dashboard.failed(syncSummary.failed).string) }
-            return parts.joined(separator: " · ")
-        case .noResults, .loading, .empty, .error: return " "
+            return parts.isEmpty ? " " : parts.joined(separator: " · ")
+        case .loading, .empty, .error: return " "
         }
     }
 

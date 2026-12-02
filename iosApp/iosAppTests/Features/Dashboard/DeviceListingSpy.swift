@@ -9,6 +9,7 @@ final class DeviceListingSpy: DeviceListing {
     var favoriteError: Error?
     var deleteResult: WriteResult = .synced
     var summaries: [SyncSummaryModel] = []
+    var totals: [Int] = []
     private(set) var retryCalls: [String] = []
     private(set) var discardCalls: [String] = []
     private(set) var deleteCalls: [(id: String, kind: DeviceKind)] = []
@@ -33,6 +34,14 @@ final class DeviceListingSpy: DeviceListing {
         deleteCalls.append((id, kind))
         if let deleteError { throw deleteError }
         return deleteResult
+    }
+
+    func observeTotalCount() -> AsyncStream<Int> {
+        let totals = totals
+        return AsyncStream { continuation in
+            totals.forEach { continuation.yield($0) }
+            continuation.finish()
+        }
     }
 
     func observeSyncSummary() -> AsyncStream<SyncSummaryModel> {
