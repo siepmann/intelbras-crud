@@ -6,8 +6,25 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		6F22C96930C0858F000940D2 /* InlineSnapshotTesting in Frameworks */ = {isa = PBXBuildFile; productRef = 6F22C96830C0858F000940D2 /* InlineSnapshotTesting */; };
+		6F22C96B30C0858F000940D2 /* SnapshotTesting in Frameworks */ = {isa = PBXBuildFile; productRef = 6F22C96A30C0858F000940D2 /* SnapshotTesting */; };
+		6F22C96D30C0858F000940D2 /* SnapshotTestingCustomDump in Frameworks */ = {isa = PBXBuildFile; productRef = 6F22C96C30C0858F000940D2 /* SnapshotTestingCustomDump */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		6F6D317E30C084B600E67DC2 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = A6F87212F8ADE1EBC95F9FDB /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = CCF0EE5B5FAFCEC6CAFCF476;
+			remoteInfo = iosApp;
+		};
+/* End PBXContainerItemProxy section */
+
 /* Begin PBXFileReference section */
 		056031363585464441D2F6E1 /* IntelbrasDevices.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = IntelbrasDevices.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		6F6D317A30C084B600E67DC2 /* iosAppTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = iosAppTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -30,6 +47,15 @@
 			path = Configuration;
 			sourceTree = "<group>";
 		};
+		6F6D317B30C084B600E67DC2 /* iosAppTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			explicitFileTypes = {
+			};
+			explicitFolders = (
+			);
+			path = iosAppTests;
+			sourceTree = "<group>";
+		};
 		78155F0DC2A25B849F754829 /* iosApp */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			exceptions = (
@@ -45,6 +71,16 @@
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
+		6F6D317730C084B600E67DC2 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				6F22C96D30C0858F000940D2 /* SnapshotTestingCustomDump in Frameworks */,
+				6F22C96930C0858F000940D2 /* InlineSnapshotTesting in Frameworks */,
+				6F22C96B30C0858F000940D2 /* SnapshotTesting in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		BF1C44C71652F57F44DC9170 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
@@ -60,6 +96,7 @@
 			children = (
 				42EE163F2C8BF982AE803C8C /* Configuration */,
 				78155F0DC2A25B849F754829 /* iosApp */,
+				6F6D317B30C084B600E67DC2 /* iosAppTests */,
 				EF6C7898014B5B2A15F229EE /* Products */,
 			);
 			sourceTree = "<group>";
@@ -68,6 +105,7 @@
 			isa = PBXGroup;
 			children = (
 				056031363585464441D2F6E1 /* IntelbrasDevices.app */,
+				6F6D317A30C084B600E67DC2 /* iosAppTests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -75,6 +113,32 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
+		6F6D317930C084B600E67DC2 /* iosAppTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 6F6D318230C084B600E67DC2 /* Build configuration list for PBXNativeTarget "iosAppTests" */;
+			buildPhases = (
+				6F6D317630C084B600E67DC2 /* Sources */,
+				6F6D317730C084B600E67DC2 /* Frameworks */,
+				6F6D317830C084B600E67DC2 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				6F6D317F30C084B600E67DC2 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				6F6D317B30C084B600E67DC2 /* iosAppTests */,
+			);
+			name = iosAppTests;
+			packageProductDependencies = (
+				6F22C96830C0858F000940D2 /* InlineSnapshotTesting */,
+				6F22C96A30C0858F000940D2 /* SnapshotTesting */,
+				6F22C96C30C0858F000940D2 /* SnapshotTestingCustomDump */,
+			);
+			productName = iosAppTests;
+			productReference = 6F6D317A30C084B600E67DC2 /* iosAppTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
 		CCF0EE5B5FAFCEC6CAFCF476 /* iosApp */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = EB82356184FDDA784AC4AC78 /* Build configuration list for PBXNativeTarget "iosApp" */;
@@ -83,11 +147,11 @@
 				8010397EFADDA8A9358B0224 /* Sources */,
 				BF1C44C71652F57F44DC9170 /* Frameworks */,
 				788CCE701D73DE0D3A1D9DEB /* Resources */,
+				4C1A00052B7E000100A1B2C3 /* SwiftLint */,
 			);
 			buildRules = (
 			);
 			dependencies = (
-				4C1A00032B7E000100A1B2C3 /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
 				78155F0DC2A25B849F754829 /* iosApp */,
@@ -106,9 +170,13 @@
 			isa = PBXProject;
 			attributes = {
 				BuildIndependentTargetsInParallel = 1;
-				LastSwiftUpdateCheck = 1620;
+				LastSwiftUpdateCheck = 2720;
 				LastUpgradeCheck = 1620;
 				TargetAttributes = {
+					6F6D317930C084B600E67DC2 = {
+						CreatedOnToolsVersion = 27.2;
+						TestTargetID = CCF0EE5B5FAFCEC6CAFCF476;
+					};
 					CCF0EE5B5FAFCEC6CAFCF476 = {
 						CreatedOnToolsVersion = 16.2;
 					};
@@ -124,7 +192,7 @@
 			mainGroup = A6675132233264055E806E18;
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
-				4C1A00022B7E000100A1B2C3 /* XCRemoteSwiftPackageReference "SwiftLint" */,
+				6F22C96730C0858F000940D2 /* XCRemoteSwiftPackageReference "swift-snapshot-testing" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = EF6C7898014B5B2A15F229EE /* Products */;
@@ -132,11 +200,19 @@
 			projectRoot = "";
 			targets = (
 				CCF0EE5B5FAFCEC6CAFCF476 /* iosApp */,
+				6F6D317930C084B600E67DC2 /* iosAppTests */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
+		6F6D317830C084B600E67DC2 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		788CCE701D73DE0D3A1D9DEB /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -147,6 +223,25 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXShellScriptBuildPhase section */
+		4C1A00052B7E000100A1B2C3 /* SwiftLint */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+			);
+			name = SwiftLint;
+			outputFileListPaths = (
+			);
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "export PATH=\"$PATH:/opt/homebrew/bin:/usr/local/bin\"\nif command -v swiftlint >/dev/null 2>&1; then\n  swiftlint lint --quiet\nelse\n  echo \"warning: SwiftLint não instalado (brew install swiftlint)\"\nfi\n";
+		};
 		5D37A9E07E708AE5B1D94A2F /* Compile Kotlin Framework */ = {
 			isa = PBXShellScriptBuildPhase;
 			alwaysOutOfDate = 1;
@@ -169,6 +264,13 @@
 /* End PBXShellScriptBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
+		6F6D317630C084B600E67DC2 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		8010397EFADDA8A9358B0224 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -179,9 +281,10 @@
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
-		4C1A00032B7E000100A1B2C3 /* PBXTargetDependency */ = {
+		6F6D317F30C084B600E67DC2 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
-			productRef = 4C1A00012B7E000100A1B2C3 /* plugin:SwiftLintBuildToolPlugin */;
+			target = CCF0EE5B5FAFCEC6CAFCF476 /* iosApp */;
+			targetProxy = 6F6D317E30C084B600E67DC2 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -211,6 +314,50 @@
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		6F6D318030C084B600E67DC2 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 27.2;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.siepmann.iosAppTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/IntelbrasDevices.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/IntelbrasDevices";
+			};
+			name = Debug;
+		};
+		6F6D318130C084B600E67DC2 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 27.2;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.siepmann.iosAppTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/IntelbrasDevices.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/IntelbrasDevices";
 			};
 			name = Release;
 		};
@@ -368,6 +515,15 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
+		6F6D318230C084B600E67DC2 /* Build configuration list for PBXNativeTarget "iosAppTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				6F6D318030C084B600E67DC2 /* Debug */,
+				6F6D318130C084B600E67DC2 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 		EB82356184FDDA784AC4AC78 /* Build configuration list for PBXNativeTarget "iosApp" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
@@ -389,21 +545,31 @@
 /* End XCConfigurationList section */
 
 /* Begin XCRemoteSwiftPackageReference section */
-		4C1A00022B7E000100A1B2C3 /* XCRemoteSwiftPackageReference "SwiftLint" */ = {
+		6F22C96730C0858F000940D2 /* XCRemoteSwiftPackageReference "swift-snapshot-testing" */ = {
 			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://github.com/realm/SwiftLint";
+			repositoryURL = "https://github.com/pointfreeco/swift-snapshot-testing";
 			requirement = {
 				kind = upToNextMajorVersion;
-				minimumVersion = 0.65.1;
+				minimumVersion = 1.19.7;
 			};
 		};
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
-		4C1A00012B7E000100A1B2C3 /* plugin:SwiftLintBuildToolPlugin */ = {
+		6F22C96830C0858F000940D2 /* InlineSnapshotTesting */ = {
 			isa = XCSwiftPackageProductDependency;
-			package = 4C1A00022B7E000100A1B2C3 /* XCRemoteSwiftPackageReference "SwiftLint" */;
-			productName = "plugin:SwiftLintBuildToolPlugin";
+			package = 6F22C96730C0858F000940D2 /* XCRemoteSwiftPackageReference "swift-snapshot-testing" */;
+			productName = InlineSnapshotTesting;
+		};
+		6F22C96A30C0858F000940D2 /* SnapshotTesting */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 6F22C96730C0858F000940D2 /* XCRemoteSwiftPackageReference "swift-snapshot-testing" */;
+			productName = SnapshotTesting;
+		};
+		6F22C96C30C0858F000940D2 /* SnapshotTestingCustomDump */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 6F22C96730C0858F000940D2 /* XCRemoteSwiftPackageReference "swift-snapshot-testing" */;
+			productName = SnapshotTestingCustomDump;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};
