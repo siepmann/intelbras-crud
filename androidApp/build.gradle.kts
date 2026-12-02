@@ -1,4 +1,5 @@
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import java.util.Properties
 
 plugins {
     alias(libs.plugins.androidApplication)
@@ -10,6 +11,15 @@ kotlin {
         jvmTarget = JvmTarget.JVM_11
     }
 }
+
+val localProperties = Properties().apply {
+    val file = rootProject.file("local.properties")
+    if (file.exists()) file.inputStream().use(::load)
+}
+
+fun localProperty(key: String, default: String = ""): String =
+    localProperties.getProperty(key, default)
+
 dependencies {
     implementation(project(":sharedLogic"))
 
@@ -33,6 +43,13 @@ android {
         targetSdk = libs.versions.android.targetSdk.get().toInt()
         versionCode = 1
         versionName = "1.0"
+
+        buildConfigField(
+            "String",
+            "API_BASE_URL",
+            "\"${localProperty("API_BASE_URL", "http://squadapps.ddns-intelbras.com.br:37025")}\"",
+        )
+        buildConfigField("String", "API_TOKEN", "\"${localProperty("API_TOKEN")}\"")
     }
     packaging {
         resources {
@@ -53,6 +70,7 @@ android {
         targetCompatibility = JavaVersion.VERSION_11
     }
     buildFeatures {
+        buildConfig = true
         compose = true
     }
 }

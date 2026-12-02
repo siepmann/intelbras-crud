@@ -5,3 +5,10 @@ PRODUCT_BUNDLE_IDENTIFIER=org.siepmann.intelbrasdevices.IntelbrasDevices$(TEAM_I
 
 CURRENT_PROJECT_VERSION=1
 MARKETING_VERSION=1.0
+
+// "//" inicia comentário em xcconfig, por isso o $() no meio da URL.
+API_BASE_URL = http:/$()/squadapps.ddns-intelbras.com.br:37025
+API_TOKEN =
+
+// Secrets.xcconfig não é versionado e sobrescreve o token vazio acima.
+#include? "Secrets.xcconfig"

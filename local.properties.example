@@ -1,0 +1,4 @@
+## Copie as linhas abaixo para o arquivo local.properties (não versionado).
+## O Android Studio já cria esse arquivo com a linha sdk.dir.
+API_BASE_URL=http://squadapps.ddns-intelbras.com.br:37025
+API_TOKEN=cole-o-token-aqui
