@@ -7,6 +7,10 @@ final class DeviceListingSpy: DeviceListing {
     private(set) var observedCriteria: [DashboardViewModel.Criteria] = []
     var deleteError: Error?
     var favoriteError: Error?
+    var deleteResult: WriteResult = .synced
+    var summaries: [SyncSummaryModel] = []
+    private(set) var retryCalls: [String] = []
+    private(set) var discardCalls: [String] = []
     private(set) var deleteCalls: [(id: String, kind: DeviceKind)] = []
     private(set) var refreshCallCount = 0
     private(set) var favoriteCalls: [(id: String, isFavorite: Bool)] = []
@@ -25,9 +29,26 @@ final class DeviceListingSpy: DeviceListing {
         if let favoriteError { throw favoriteError }
     }
 
-    func delete(id: String, kind: DeviceKind) async throws {
+    func delete(id: String, kind: DeviceKind) async throws -> WriteResult {
         deleteCalls.append((id, kind))
         if let deleteError { throw deleteError }
+        return deleteResult
+    }
+
+    func observeSyncSummary() -> AsyncStream<SyncSummaryModel> {
+        let summaries = summaries
+        return AsyncStream { continuation in
+            summaries.forEach { continuation.yield($0) }
+            continuation.finish()
+        }
+    }
+
+    func retrySync(id: String) async {
+        retryCalls.append(id)
+    }
+
+    func discardChanges(id: String) async {
+        discardCalls.append(id)
     }
 
     func refresh() async throws {

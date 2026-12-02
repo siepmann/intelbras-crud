@@ -24,6 +24,20 @@ struct FeedbackMessage: Equatable, Identifiable {
     }
 }
 
+/// Se a escrita já chegou ao servidor ou ficou na fila offline.
+enum WriteResult: Equatable {
+    case synced
+    case queued
+
+    /// Escritas na fila não foram "concluídas" de fato; o aviso diz que serão enviadas depois.
+    func feedback(done: String, offline: String) -> FeedbackMessage {
+        switch self {
+        case .synced: return .success(done)
+        case .queued: return .success("\(offline) Será enviado quando houver conexão.")
+        }
+    }
+}
+
 /// Fila de uma mensagem só: cada uma é exibida uma vez e a mais nova substitui a anterior.
 @MainActor
 final class FeedbackCenter: ObservableObject {

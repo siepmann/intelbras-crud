@@ -1,10 +1,20 @@
 import SwiftUI
 
-enum DeviceAction: Equatable, CaseIterable {
+enum DeviceAction: Equatable {
     case info
     case edit
+    case retrySync
+    case discardChanges
     case toggleFavorite
     case delete
+}
+
+extension DeviceAction {
+    /// Reenviar e descartar só fazem sentido para quem falhou ao sincronizar.
+    static func available(for device: DeviceRowModel) -> [DeviceAction] {
+        let sync: [DeviceAction] = device.syncState == .failed ? [.retrySync, .discardChanges] : []
+        return [.info, .edit] + sync + [.toggleFavorite, .delete]
+    }
 }
 
 /// Bottom sheet com as ações de um dispositivo; o título é o tipo (Alarme ou Câmera).
@@ -21,7 +31,7 @@ struct DeviceActionsSheet: View {
                 .padding(.bottom, AppSpacing.xl)
                 .accessibilityAddTraits(.isHeader)
 
-            ForEach(DeviceAction.allCases, id: \.self) { action in
+            ForEach(DeviceAction.available(for: device), id: \.self) { action in
                 if action == .delete {
                     Rectangle()
                         .fill(AppColor.surfaceStrong)
@@ -39,7 +49,7 @@ struct DeviceActionsSheet: View {
     private func row(for action: DeviceAction) -> some View {
         Button { onSelect(action) } label: {
             HStack(spacing: AppSpacing.lg) {
-                Image(icon(for: action))
+                icon(for: action)
                     .frame(width: AppSize.icon, height: AppSize.icon)
                 Text(title(for: action))
                     .font(.app(16))
@@ -56,17 +66,21 @@ struct DeviceActionsSheet: View {
         switch action {
         case .info: return "Informações"
         case .edit: return "Editar dispositivo"
+        case .retrySync: return "Tentar enviar novamente"
+        case .discardChanges: return "Descartar alterações"
         case .toggleFavorite: return device.isFavorite ? "Remover favorito" : "Marcar favorito"
         case .delete: return "Remover dispositivo"
         }
     }
 
-    private func icon(for action: DeviceAction) -> String {
+    private func icon(for action: DeviceAction) -> Image {
         switch action {
-        case .info: return "ic_info"
-        case .edit: return "ic_edit"
-        case .toggleFavorite: return device.isFavorite ? "ic_unbookmark" : "ic_bookmark"
-        case .delete: return "ic_delete"
+        case .info: return Image("ic_info")
+        case .edit: return Image("ic_edit")
+        case .retrySync: return Image(systemName: "arrow.clockwise")
+        case .discardChanges: return Image(systemName: "arrow.uturn.backward")
+        case .toggleFavorite: return Image(device.isFavorite ? "ic_unbookmark" : "ic_bookmark")
+        case .delete: return Image("ic_delete")
         }
     }
 }

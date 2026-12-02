@@ -46,6 +46,20 @@ struct DeviceFormViewModelTests {
         #expect(sut.isSaving == false)
     }
 
+    @Test func submit_whenSavedOffline_shouldWarnItWillBeSentLater() async {
+        // Given
+        spy.result = .queued
+        var feedback: [FeedbackMessage] = []
+        let sut = DeviceFormViewModel(service: spy, onFeedback: { feedback.append($0) })
+        sut.input.name = "Central Sala"
+
+        // When
+        await sut.submit()
+
+        // Then
+        #expect(feedback.map(\.text) == ["Salvo offline. Será enviado quando houver conexão."])
+    }
+
     @Test func submit_whenServerReportsConflict_shouldShowDuplicateOnFieldAndStay() async {
         // Given
         var saved = 0

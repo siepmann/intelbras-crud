@@ -86,11 +86,15 @@ final class DeviceFormViewModel: ObservableObject {
         isSaving = true
         defer { isSaving = false }
         do {
+            let result: WriteResult
             switch mode {
-            case .create: try await service.create(input)
-            case .edit(let id): try await service.update(id: id, input: input)
+            case .create: result = try await service.create(input)
+            case .edit(let id): result = try await service.update(id: id, input: input)
             }
-            onFeedback(.success(isEditing ? "Dispositivo atualizado." : "Dispositivo adicionado."))
+            onFeedback(result.feedback(
+                done: isEditing ? "Dispositivo atualizado." : "Dispositivo adicionado.",
+                offline: "Salvo offline."
+            ))
             onSaved()
         } catch DeviceFormError.conflict(let field) {
             issues = [field: .duplicate]

@@ -58,7 +58,7 @@ final class AppCoordinator: ObservableObject {
         switch action {
         case .edit: path.append(.editDevice(id: device.id))
         case .info: path.append(.details(id: device.id))
-        case .toggleFavorite, .delete: break
+        case .toggleFavorite, .delete, .retrySync, .discardChanges: break
         }
     }
 }

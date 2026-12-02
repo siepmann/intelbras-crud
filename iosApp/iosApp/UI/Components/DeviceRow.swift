@@ -6,6 +6,41 @@ struct DeviceRowModel: Identifiable, Equatable {
     let subtitle: String
     let kind: DeviceKind
     let isFavorite: Bool
+    var syncState: DeviceSyncState = .synced
+}
+
+/// Situação do dispositivo em relação ao servidor; só `pending` e `failed` mostram selo.
+enum DeviceSyncState: Equatable {
+    case synced
+    case pending
+    case failed
+}
+
+/// Selo "Pendente" (aguardando conexão) ou "Falhou" (o servidor recusou o envio).
+struct SyncBadge: View {
+    let state: DeviceSyncState
+
+    var body: some View {
+        if let title {
+            Text(title)
+                .font(.app(12, .semibold))
+                .foregroundStyle(isFailed ? AppColor.error : AppColor.textPrimary)
+                .padding(.horizontal, AppSpacing.sm)
+                .padding(.vertical, 2)
+                .background(isFailed ? AppColor.error.opacity(0.1) : AppColor.surfaceStrong, in: Capsule())
+                .fixedSize()
+        }
+    }
+
+    private var isFailed: Bool { state == .failed }
+
+    private var title: String? {
+        switch state {
+        case .synced: return nil
+        case .pending: return "Pendente"
+        case .failed: return "Falhou"
+        }
+    }
 }
 
 /// Quadrado com borda que abre a linha, com o ícone do tipo do dispositivo.
@@ -33,8 +68,11 @@ struct DeviceRow: View {
             DeviceTypeIcon(kind: model.kind)
 
             VStack(alignment: .leading, spacing: 2) {
-                Text(model.name)
-                    .font(.app(16, .semibold))
+                HStack(spacing: AppSpacing.sm) {
+                    Text(model.name)
+                        .font(.app(16, .semibold))
+                    SyncBadge(state: model.syncState)
+                }
                 Text(model.subtitle)
                     .font(.app(14))
             }

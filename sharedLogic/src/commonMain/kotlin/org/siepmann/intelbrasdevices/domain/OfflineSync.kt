@@ -1,8 +1,16 @@
 package org.siepmann.intelbrasdevices.domain
 
+import kotlinx.coroutines.flow.Flow
+
 /** Resultado de uma rodada de envio: operações concluídas e operações que passaram a falha visível. */
 data class SyncReport(
     val synced: Int,
+    val failed: Int,
+)
+
+/** Operações offline ainda na fila ([pending]) e as que desistiram de ser enviadas sozinhas ([failed]). */
+data class SyncSummary(
+    val pending: Int,
     val failed: Int,
 )
 
@@ -10,6 +18,8 @@ data class SyncReport(
 interface OfflineSync {
     /** Passa a enviar a fila sempre que a conexão volta (e logo ao iniciar, se já houver rede). Idempotente. */
     fun start()
+
+    fun observeSummary(): Flow<SyncSummary>
 
     suspend fun syncNow(): SyncReport
 

@@ -4,8 +4,10 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -24,6 +26,7 @@ import org.siepmann.intelbrasdevices.domain.DeviceType
 import org.siepmann.intelbrasdevices.domain.OfflineSync
 import org.siepmann.intelbrasdevices.domain.SyncReport
 import org.siepmann.intelbrasdevices.domain.SyncState
+import org.siepmann.intelbrasdevices.domain.SyncSummary
 
 /**
  * Envia a fila em ordem. Sem rede (ou token recusado) a rodada para e nada é perdido. Erros inesperados
@@ -54,6 +57,11 @@ class PendingOperationSyncer(
                     .collect { syncNow() }
             }
     }
+
+    override fun observeSummary(): Flow<SyncSummary> =
+        operations.observeAll().map { all ->
+            SyncSummary(pending = all.count { it.failure == null }, failed = all.count { it.failure != null })
+        }
 
     override suspend fun syncNow(): SyncReport =
         mutex.withLock {

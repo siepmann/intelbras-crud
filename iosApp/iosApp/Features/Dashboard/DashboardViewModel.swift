@@ -26,6 +26,7 @@ final class DashboardViewModel: ObservableObject {
     @Published private(set) var actionsTarget: DeviceRowModel?
     @Published private(set) var deleteTarget: DeviceRowModel?
     @Published private(set) var isDeleting = false
+    @Published private(set) var syncSummary = SyncSummaryModel.none
     @Published private var devices: [DeviceRowModel]?
     @Published private var isSyncing = true
     @Published private var syncError: String?
@@ -44,6 +45,7 @@ final class DashboardViewModel: ObservableObject {
     private(set) var debounceTask: Task<Void, Never>?
     private(set) var favoriteTask: Task<Void, Never>?
     private(set) var deleteTask: Task<Void, Never>?
+    private(set) var syncTask: Task<Void, Never>?
     private let listing: DeviceListing
     private let debounce: Duration
     private let sleep: (Duration) async throws -> Void
@@ -75,6 +77,12 @@ final class DashboardViewModel: ObservableObject {
     func observe() async {
         for await devices in listing.observeDevices(query: criteria.query, filter: criteria.filter) {
             self.devices = devices
+        }
+    }
+
+    func observeSyncSummary() async {
+        for await summary in listing.observeSyncSummary() {
+            syncSummary = summary
         }
     }
 
@@ -137,6 +145,8 @@ final class DashboardViewModel: ObservableObject {
         switch action {
         case .toggleFavorite: toggleFavorite(device)
         case .delete: deleteTarget = device
+        case .retrySync: syncTask = Task { [listing] in await listing.retrySync(id: device.id) }
+        case .discardChanges: syncTask = Task { [listing] in await listing.discardChanges(id: device.id) }
         case .info, .edit: onAction(action, device)
         }
     }
@@ -152,8 +162,8 @@ final class DashboardViewModel: ObservableObject {
         isDeleting = true
         deleteTask = Task { [listing, onFeedback] in
             do {
-                try await listing.delete(id: device.id, kind: device.kind)
-                onFeedback(.success("Dispositivo removido."))
+                let result = try await listing.delete(id: device.id, kind: device.kind)
+                onFeedback(result.feedback(done: "Dispositivo removido.", offline: "Removido offline."))
             } catch {
                 onFeedback(.error(from: error))
             }

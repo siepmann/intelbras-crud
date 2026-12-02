@@ -5,15 +5,31 @@ protocol DeviceListing {
     func observeDevices(query: String, filter: DeviceFilterOption) -> AsyncStream<[DeviceRowModel]>
     func refresh() async throws
     func setFavorite(id: String, isFavorite: Bool) async throws
-    func delete(id: String, kind: DeviceKind) async throws
+    func delete(id: String, kind: DeviceKind) async throws -> WriteResult
+    func observeSyncSummary() -> AsyncStream<SyncSummaryModel>
+    func retrySync(id: String) async
+    func discardChanges(id: String) async
+}
+
+/// Quantas escritas offline aguardam envio e quantas desistiram de ser enviadas sozinhas.
+struct SyncSummaryModel: Equatable {
+    var pending = 0
+    var failed = 0
+
+    static let none = SyncSummaryModel()
 }
 
 /// Adapta o `DeviceRepository` (Kotlin, via SKIE) para os modelos da UI.
 struct SharedDeviceListing: DeviceListing {
     private let repository: DeviceRepository
+    private let offlineSync: OfflineSync
 
-    init(repository: DeviceRepository = SharedLogicIosKt.sharedDeviceRepository()) {
+    init(
+        repository: DeviceRepository = SharedLogicIosKt.sharedDeviceRepository(),
+        offlineSync: OfflineSync = SharedLogicIosKt.sharedOfflineSync()
+    ) {
         self.repository = repository
+        self.offlineSync = offlineSync
     }
 
     func observeDevices(query: String, filter: DeviceFilterOption) -> AsyncStream<[DeviceRowModel]> {
@@ -37,8 +53,29 @@ struct SharedDeviceListing: DeviceListing {
         try await repository.setFavorite(id: id, favorite: isFavorite)
     }
 
-    func delete(id: String, kind: DeviceKind) async throws {
-        _ = try await repository.delete(id: id, type: kind == .alarm ? .alarm : .video)
+    func delete(id: String, kind: DeviceKind) async throws -> WriteResult {
+        try await repository.delete(id: id, type: kind == .alarm ? .alarm : .video).result
+    }
+
+    func observeSyncSummary() -> AsyncStream<SyncSummaryModel> {
+        let offlineSync = offlineSync
+        return AsyncStream { continuation in
+            let task = Task {
+                for await summary in offlineSync.observeSummary() {
+                    continuation.yield(SyncSummaryModel(pending: Int(summary.pending), failed: Int(summary.failed)))
+                }
+                continuation.finish()
+            }
+            continuation.onTermination = { _ in task.cancel() }
+        }
+    }
+
+    func retrySync(id: String) async {
+        try? await offlineSync.retry(deviceId: id)
+    }
+
+    func discardChanges(id: String) async {
+        try? await offlineSync.discard(deviceId: id)
     }
 
     private static func makeRow(from device: Device) -> DeviceRowModel {
@@ -49,12 +86,24 @@ struct SharedDeviceListing: DeviceListing {
                 name: alarm.name,
                 subtitle: DeviceValidator.shared.formatMac(mac: alarm.macAddress),
                 kind: .alarm,
-                isFavorite: alarm.isFavorite
+                isFavorite: alarm.isFavorite,
+                syncState: alarm.syncState.model
             )
         case .video(let video):
             return DeviceRowModel(
-                id: video.id, name: video.name, subtitle: video.serial, kind: .video, isFavorite: video.isFavorite
+                id: video.id, name: video.name, subtitle: video.serial, kind: .video, isFavorite: video.isFavorite,
+                syncState: video.syncState.model
             )
+        }
+    }
+}
+
+private extension SyncState {
+    var model: DeviceSyncState {
+        switch self {
+        case .synced: return .synced
+        case .pending: return .pending
+        case .failed: return .failed
         }
     }
 }

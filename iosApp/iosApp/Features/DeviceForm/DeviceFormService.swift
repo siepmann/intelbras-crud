@@ -4,9 +4,9 @@ import SharedLogic
 /// Contrato entre o formulário e o módulo compartilhado; permite trocar o repositório por um spy nos testes.
 protocol DeviceFormService {
     func validate(_ input: DeviceFormInput) -> [DeviceFormField: DeviceFormIssue]
-    func create(_ input: DeviceFormInput) async throws
+    func create(_ input: DeviceFormInput) async throws -> WriteResult
     func load(id: String) async throws -> DeviceFormInput
-    func update(id: String, input: DeviceFormInput) async throws
+    func update(id: String, input: DeviceFormInput) async throws -> WriteResult
 }
 
 struct SharedDeviceFormService: DeviceFormService {
@@ -32,9 +32,9 @@ struct SharedDeviceFormService: DeviceFormService {
         }
     }
 
-    func create(_ input: DeviceFormInput) async throws {
+    func create(_ input: DeviceFormInput) async throws -> WriteResult {
         do {
-            _ = try await repository.create(draft: Self.makeDraft(from: input))
+            return try await repository.create(draft: Self.makeDraft(from: input)).result
         } catch {
             throw Self.translate(error)
         }
@@ -48,9 +48,9 @@ struct SharedDeviceFormService: DeviceFormService {
         throw DeviceFormError.failure("Dispositivo não encontrado")
     }
 
-    func update(id: String, input: DeviceFormInput) async throws {
+    func update(id: String, input: DeviceFormInput) async throws -> WriteResult {
         do {
-            _ = try await repository.update(id: id, draft: Self.makeDraft(from: input))
+            return try await repository.update(id: id, draft: Self.makeDraft(from: input)).result
         } catch {
             throw Self.translate(error)
         }
@@ -88,6 +88,10 @@ struct SharedDeviceFormService: DeviceFormService {
         }
         return .failure(UserMessage.text(for: error))
     }
+}
+
+extension WriteOutcome {
+    var result: WriteResult { self == .queued ? .queued : .synced }
 }
 
 private extension DeviceField {

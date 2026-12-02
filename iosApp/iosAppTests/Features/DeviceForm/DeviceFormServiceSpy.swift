@@ -5,6 +5,7 @@ final class DeviceFormServiceSpy: DeviceFormService {
     var createError: Error?
     var loadResult: Result<DeviceFormInput, Error> = .success(DeviceFormInput())
     var updateError: Error?
+    var result: WriteResult = .synced
     private(set) var createdInputs: [DeviceFormInput] = []
     private(set) var updates: [(id: String, input: DeviceFormInput)] = []
 
@@ -12,17 +13,19 @@ final class DeviceFormServiceSpy: DeviceFormService {
         validationResult
     }
 
-    func create(_ input: DeviceFormInput) async throws {
+    func create(_ input: DeviceFormInput) async throws -> WriteResult {
         createdInputs.append(input)
         if let createError { throw createError }
+        return result
     }
 
     func load(id: String) async throws -> DeviceFormInput {
         try loadResult.get()
     }
 
-    func update(id: String, input: DeviceFormInput) async throws {
+    func update(id: String, input: DeviceFormInput) async throws -> WriteResult {
         updates.append((id, input))
         if let updateError { throw updateError }
+        return result
     }
 }

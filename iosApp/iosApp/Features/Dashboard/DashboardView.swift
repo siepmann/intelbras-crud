@@ -10,6 +10,7 @@ struct DashboardView: View {
     var body: some View {
         DashboardContent(
             state: viewModel.state,
+            syncSummary: viewModel.syncSummary,
             searchText: Binding(get: { viewModel.searchText }, set: viewModel.updateSearchText),
             filter: Binding(get: { viewModel.criteria.filter }, set: viewModel.select(filter:)),
             onMore: viewModel.showActions(for:),
@@ -19,7 +20,7 @@ struct DashboardView: View {
         )
         .sheet(item: actionsTarget) { device in
             DeviceActionsSheet(device: device, onSelect: viewModel.perform(_:))
-                .presentationDetents([.height(340)])
+                .presentationDetents([.height(sheetHeight(for: device))])
                 .modifier(SheetAppearance())
         }
         .overlay {
@@ -36,12 +37,18 @@ struct DashboardView: View {
         .toolbar(.hidden, for: .navigationBar)
         .task(id: viewModel.criteria) { await viewModel.observe() }
         .task { await viewModel.refresh() }
+        .task { await viewModel.observeSyncSummary() }
+    }
+
+    private func sheetHeight(for device: DeviceRowModel) -> CGFloat {
+        340 + CGFloat(DeviceAction.available(for: device).count - 4) * 56
     }
 }
 
 /// Parte sem estado da tela, usada também nos testes de snapshot.
 struct DashboardContent: View {
     let state: DashboardViewModel.State
+    var syncSummary = SyncSummaryModel.none
     @Binding var searchText: String
     @Binding var filter: DeviceFilterOption
     let onMore: (DeviceRowModel) -> Void
@@ -128,7 +135,16 @@ struct DashboardContent: View {
     /// Um espaço (e não "") mantém a altura da linha e evita salto no layout.
     private var deviceCount: String {
         switch state {
-        case .content(let rows, _): return rows.count == 1 ? "1 dispositivo" : "\(rows.count) dispositivos"
+        case .content(let rows, _):
+            let count = rows.count == 1 ? "1 dispositivo" : "\(rows.count) dispositivos"
+            var parts = [count]
+            if syncSummary.pending > 0 {
+                parts.append(syncSummary.pending == 1 ? "1 pendente" : "\(syncSummary.pending) pendentes")
+            }
+            if syncSummary.failed > 0 {
+                parts.append(syncSummary.failed == 1 ? "1 com falha" : "\(syncSummary.failed) com falha")
+            }
+            return parts.joined(separator: " · ")
         case .noResults, .loading, .empty, .error: return " "
         }
     }

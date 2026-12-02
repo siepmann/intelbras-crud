@@ -15,6 +15,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withContext
@@ -36,6 +37,7 @@ import org.siepmann.intelbrasdevices.domain.DeviceRepository
 import org.siepmann.intelbrasdevices.domain.DeviceType
 import org.siepmann.intelbrasdevices.domain.SyncReport
 import org.siepmann.intelbrasdevices.domain.SyncState
+import org.siepmann.intelbrasdevices.domain.SyncSummary
 import org.siepmann.intelbrasdevices.domain.WriteOutcome
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -325,6 +327,17 @@ class PendingOperationSyncerTest {
             assertEquals(SyncState.SYNCED, dao.devices.single().syncState)
             assertTrue(operations.operations.isEmpty())
             assertEquals(1, repository.refreshes)
+        }
+
+    @Test
+    fun summaryCountsPendingAndFailedOperations() =
+        runTest {
+            enqueue(OperationKind.CREATE, "local-1")
+            enqueue(OperationKind.DELETE, "a3")
+            val failedId = enqueue(OperationKind.UPDATE, "a2")
+            operations.setFailure(failedId, OperationFailure.CONFLICT)
+
+            assertEquals(SyncSummary(pending = 2, failed = 1), makeSUT().observeSummary().first())
         }
 
     @Test

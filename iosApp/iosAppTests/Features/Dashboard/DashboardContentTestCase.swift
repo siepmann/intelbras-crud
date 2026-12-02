@@ -30,6 +30,27 @@ final class DashboardContentTestCase: XCTestCase {
         assertSnapshot(matching: sut, size: size)
     }
 
+    func test_view_withPendingAndFailedDevices_shouldShowBadgesAndCounters() {
+        // Given / When
+        let sut = makeSut(
+            state: .content([
+                DeviceRowModel(
+                    id: "1", name: "Central Sala", subtitle: "AABBCCDDEEFF", kind: .alarm, isFavorite: true,
+                    syncState: .pending
+                ),
+                DeviceRowModel(
+                    id: "2", name: "Câmera Garagem", subtitle: "SN-998", kind: .video, isFavorite: false,
+                    syncState: .failed
+                ),
+                DeviceRowModel(id: "3", name: "Câmera Quintal", subtitle: "SN-777", kind: .video, isFavorite: false)
+            ], syncError: nil),
+            syncSummary: SyncSummaryModel(pending: 1, failed: 1)
+        )
+
+        // Then
+        assertSnapshot(matching: sut, size: size)
+    }
+
     func test_view_withDevicesAndSyncError_shouldShowNoticeAndMatchSnapshot() {
         // Given / When
         let sut = makeSut(state: .content([
@@ -82,11 +103,13 @@ final class DashboardContentTestCase: XCTestCase {
 
     private func makeSut(
         state: DashboardViewModel.State,
+        syncSummary: SyncSummaryModel = .none,
         searchText: String = "",
         filter: DeviceFilterOption = .all
     ) -> some View {
         DashboardContent(
             state: state,
+            syncSummary: syncSummary,
             searchText: .constant(searchText),
             filter: .constant(filter),
             onMore: { _ in },
