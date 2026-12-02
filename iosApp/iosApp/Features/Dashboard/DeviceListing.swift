@@ -4,6 +4,7 @@ import SharedLogic
 protocol DeviceListing {
     func observeDevices(query: String, filter: DeviceFilterOption) -> AsyncStream<[DeviceRowModel]>
     func refresh() async throws
+    func setFavorite(id: String, isFavorite: Bool) async throws
 }
 
 /// Adapta o `DeviceRepository` (Kotlin, via SKIE) para os modelos da UI.
@@ -29,6 +30,10 @@ struct SharedDeviceListing: DeviceListing {
 
     func refresh() async throws {
         try await repository.refresh()
+    }
+
+    func setFavorite(id: String, isFavorite: Bool) async throws {
+        try await repository.setFavorite(id: id, favorite: isFavorite)
     }
 
     private static func makeRow(from device: Device) -> DeviceRowModel {

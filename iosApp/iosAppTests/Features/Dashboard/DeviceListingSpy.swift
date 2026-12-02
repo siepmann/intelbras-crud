@@ -6,6 +6,7 @@ final class DeviceListingSpy: DeviceListing {
     var refreshError: Error?
     private(set) var observedCriteria: [DashboardViewModel.Criteria] = []
     private(set) var refreshCallCount = 0
+    private(set) var favoriteCalls: [(id: String, isFavorite: Bool)] = []
 
     func observeDevices(query: String, filter: DeviceFilterOption) -> AsyncStream<[DeviceRowModel]> {
         observedCriteria.append(DashboardViewModel.Criteria(query: query, filter: filter))
@@ -14,6 +15,10 @@ final class DeviceListingSpy: DeviceListing {
             emissions.forEach { continuation.yield($0) }
             continuation.finish()
         }
+    }
+
+    func setFavorite(id: String, isFavorite: Bool) async throws {
+        favoriteCalls.append((id, isFavorite))
     }
 
     func refresh() async throws {

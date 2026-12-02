@@ -43,6 +43,7 @@ final class DeviceRowTestCase: XCTestCase {
                 id: "1", name: name, subtitle: "AA:BB:CC:DD:EE:FF", kind: kind, isFavorite: isFavorite
             ),
             onOpen: {},
+            onToggleFavorite: {},
             onMore: {}
         )
         .padding(.horizontal)

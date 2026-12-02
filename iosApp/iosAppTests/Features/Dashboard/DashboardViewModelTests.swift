@@ -236,4 +236,48 @@ struct DashboardViewModelTests {
         // Then
         #expect(count == 0)
     }
+
+    // MARK: - Favorites
+
+    @Test func toggleFavorite_whenNotFavorite_shouldSaveAsFavorite() async {
+        // Given
+        let sut = DashboardViewModel(listing: spy)
+
+        // When
+        sut.toggleFavorite(device)
+        await Task.yield()
+
+        // Then
+        #expect(spy.favoriteCalls.map(\.id) == ["1"])
+        #expect(spy.favoriteCalls.map(\.isFavorite) == [true])
+    }
+
+    @Test func toggleFavorite_whenFavorite_shouldRemoveFromFavorites() async {
+        // Given
+        let favorite = DeviceRowModel(id: "2", name: "Câmera", subtitle: "SN", kind: .video, isFavorite: true)
+        let sut = DashboardViewModel(listing: spy)
+
+        // When
+        sut.toggleFavorite(favorite)
+        await Task.yield()
+
+        // Then
+        #expect(spy.favoriteCalls.map(\.isFavorite) == [false])
+    }
+
+    @Test func perform_toggleFavorite_shouldSaveAndNotForwardToCoordinator() async {
+        // Given
+        var forwarded = 0
+        let sut = DashboardViewModel(listing: spy, onAction: { _, _ in forwarded += 1 })
+        sut.showActions(for: device)
+
+        // When
+        sut.perform(.toggleFavorite)
+        await Task.yield()
+
+        // Then
+        #expect(spy.favoriteCalls.map(\.id) == ["1"])
+        #expect(forwarded == 0)
+        #expect(sut.actionsTarget == nil)
+    }
 }

@@ -94,6 +94,11 @@ final class DashboardViewModel: ObservableObject {
         criteria.filter = filter
     }
 
+    /// Grava só no banco local; a lista se atualiza pela observação.
+    func toggleFavorite(_ device: DeviceRowModel) {
+        Task { try? await listing.setFavorite(id: device.id, isFavorite: !device.isFavorite) }
+    }
+
     func showActions(for device: DeviceRowModel) {
         actionsTarget = device
     }
@@ -106,6 +111,10 @@ final class DashboardViewModel: ObservableObject {
     func perform(_ action: DeviceAction) {
         guard let device = actionsTarget else { return }
         actionsTarget = nil
-        onAction(action, device)
+        if action == .toggleFavorite {
+            toggleFavorite(device)
+        } else {
+            onAction(action, device)
+        }
     }
 }

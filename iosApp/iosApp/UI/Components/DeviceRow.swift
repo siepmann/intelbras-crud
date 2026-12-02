@@ -26,6 +26,7 @@ struct DeviceTypeIcon: View {
 struct DeviceRow: View {
     let model: DeviceRowModel
     let onOpen: () -> Void
+    let onToggleFavorite: () -> Void
     let onMore: () -> Void
 
     var body: some View {
@@ -41,6 +42,13 @@ struct DeviceRow: View {
             .foregroundStyle(AppColor.textPrimary)
             .lineLimit(1)
             .frame(maxWidth: .infinity, alignment: .leading)
+
+            Button(action: onToggleFavorite) {
+                Image(systemName: model.isFavorite ? "star.fill" : "star")
+                    .foregroundStyle(model.isFavorite ? AppColor.primary : AppColor.textSecondary)
+                    .frame(width: AppSize.minTouchTarget, height: AppSize.minTouchTarget)
+            }
+            .accessibilityLabel(model.isFavorite ? "Remover \(model.name) dos favoritos" : "Favoritar \(model.name)")
 
             Button(action: onMore) {
                 Image("ic_more_vertical")
@@ -61,6 +69,7 @@ struct DeviceRow: View {
 struct DeviceListCard: View {
     let devices: [DeviceRowModel]
     let onOpen: (DeviceRowModel) -> Void
+    let onToggleFavorite: (DeviceRowModel) -> Void
     let onMore: (DeviceRowModel) -> Void
 
     var body: some View {
@@ -73,7 +82,12 @@ struct DeviceListCard: View {
                             .frame(height: 1)
                             .padding(.horizontal, AppSpacing.lg)
                     }
-                    DeviceRow(model: device, onOpen: { onOpen(device) }, onMore: { onMore(device) })
+                    DeviceRow(
+                        model: device,
+                        onOpen: { onOpen(device) },
+                        onToggleFavorite: { onToggleFavorite(device) },
+                        onMore: { onMore(device) }
+                    )
                 }
             }
         }
@@ -87,6 +101,7 @@ struct DeviceListCard: View {
             DeviceRowModel(id: "2", name: "Câmera Garagem", subtitle: "SN-998", kind: .video, isFavorite: false)
         ],
         onOpen: { _ in },
+        onToggleFavorite: { _ in },
         onMore: { _ in }
     )
     .padding()

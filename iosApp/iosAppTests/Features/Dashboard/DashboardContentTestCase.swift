@@ -89,6 +89,7 @@ final class DashboardContentTestCase: XCTestCase {
             state: state,
             searchText: .constant(searchText),
             filter: .constant(filter),
+            onToggleFavorite: { _ in },
             onMore: { _ in },
             onRefresh: {},
             onRetry: {},

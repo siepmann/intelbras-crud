@@ -12,6 +12,7 @@ struct DashboardView: View {
             state: viewModel.state,
             searchText: Binding(get: { viewModel.searchText }, set: viewModel.updateSearchText),
             filter: Binding(get: { viewModel.criteria.filter }, set: viewModel.select(filter:)),
+            onToggleFavorite: viewModel.toggleFavorite(_:),
             onMore: viewModel.showActions(for:),
             onRefresh: { await viewModel.refresh() },
             onRetry: { Task { await viewModel.refresh() } },
@@ -32,6 +33,7 @@ struct DashboardContent: View {
     let state: DashboardViewModel.State
     @Binding var searchText: String
     @Binding var filter: DeviceFilterOption
+    let onToggleFavorite: (DeviceRowModel) -> Void
     let onMore: (DeviceRowModel) -> Void
     let onRefresh: () async -> Void
     let onRetry: () -> Void
@@ -76,7 +78,7 @@ struct DashboardContent: View {
                             .font(.app(14))
                             .foregroundStyle(AppColor.error)
                     }
-                    DeviceListCard(devices: rows, onOpen: { _ in }, onMore: onMore)
+                    DeviceListCard(devices: rows, onOpen: { _ in }, onToggleFavorite: onToggleFavorite, onMore: onMore)
                 }
                 .padding(.vertical, AppSpacing.lg)
             }
@@ -137,6 +139,7 @@ struct DashboardContent: View {
         ], syncError: nil),
         searchText: .constant(""),
         filter: .constant(.all),
+        onToggleFavorite: { _ in },
         onMore: { _ in },
         onRefresh: {},
         onRetry: {},
