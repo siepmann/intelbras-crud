@@ -127,13 +127,14 @@ class DeviceRepositoryWriteTest {
         }
 
     @Test
-    fun deleteWhenServerReturns404RemovesLocally() =
+    fun deleteWhenServerReturns404KeepsLocalDevice() =
         runTest {
             val dao = FakeDeviceDao(listOf(alarmEntity))
+            val sut = makeSUT(dao, HttpStatusCode.NotFound)
 
-            makeSUT(dao, HttpStatusCode.NotFound).delete("a1", DeviceType.ALARM)
+            assertFailsWith<DeviceError.NotFound> { sut.delete("a1", DeviceType.ALARM) }
 
-            assertTrue(dao.devices.isEmpty())
+            assertEquals(listOf(alarmEntity), dao.devices)
         }
 
     @Test
