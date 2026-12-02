@@ -17,6 +17,7 @@ ktlint-gradle = "14.2.0"
 detekt = "2.0.0-alpha.7"
 room = "2.8.5"
 serialization = "1.13.0"
+skie = "0.10.16"
 sqlite = "2.7.1"
 
 [libraries]
@@ -56,4 +57,5 @@ kotlinMultiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref =
 kotlinSerialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
 ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
 ktlint = { id = "org.jlleitschuh.gradle.ktlint", version.ref = "ktlint-gradle" }
+skie = { id = "co.touchlab.skie", version.ref = "skie" }
 room = { id = "androidx.room", version.ref = "room" }
