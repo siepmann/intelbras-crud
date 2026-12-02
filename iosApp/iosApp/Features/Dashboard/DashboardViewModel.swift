@@ -40,6 +40,7 @@ final class DashboardViewModel: ObservableObject {
     // MARK: - Properties
 
     private(set) var debounceTask: Task<Void, Never>?
+    private(set) var favoriteTask: Task<Void, Never>?
     private let listing: DeviceListing
     private let debounce: Duration
     private let sleep: (Duration) async throws -> Void
@@ -96,7 +97,8 @@ final class DashboardViewModel: ObservableObject {
 
     /// Grava só no banco local; a lista se atualiza pela observação.
     func toggleFavorite(_ device: DeviceRowModel) {
-        Task { try? await listing.setFavorite(id: device.id, isFavorite: !device.isFavorite) }
+        let (id, isFavorite) = (device.id, !device.isFavorite)
+        favoriteTask = Task { [listing] in try? await listing.setFavorite(id: id, isFavorite: isFavorite) }
     }
 
     func showActions(for device: DeviceRowModel) {

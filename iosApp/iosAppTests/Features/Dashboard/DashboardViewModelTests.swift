@@ -245,7 +245,7 @@ struct DashboardViewModelTests {
 
         // When
         sut.toggleFavorite(device)
-        await Task.yield()
+        await sut.favoriteTask?.value
 
         // Then
         #expect(spy.favoriteCalls.map(\.id) == ["1"])
@@ -259,7 +259,7 @@ struct DashboardViewModelTests {
 
         // When
         sut.toggleFavorite(favorite)
-        await Task.yield()
+        await sut.favoriteTask?.value
 
         // Then
         #expect(spy.favoriteCalls.map(\.isFavorite) == [false])
@@ -273,7 +273,7 @@ struct DashboardViewModelTests {
 
         // When
         sut.perform(.toggleFavorite)
-        await Task.yield()
+        await sut.favoriteTask?.value
 
         // Then
         #expect(spy.favoriteCalls.map(\.id) == ["1"])
