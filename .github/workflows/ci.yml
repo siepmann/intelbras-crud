@@ -1,0 +1,87 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [develop, master]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # iPhone 17 = identificador de modelo iPhone18,3, o mesmo dos snapshots versionados.
+  IOS_DESTINATION: platform=iOS Simulator,name=iPhone 17
+
+jobs:
+  shared:
+    name: Shared (lint + testes)
+    runs-on: macos-26
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Cache do Kotlin/Native
+        uses: actions/cache@v4
+        with:
+          path: ~/.konan
+          key: konan-${{ runner.os }}-${{ hashFiles('gradle/libs.versions.toml') }}
+          restore-keys: konan-${{ runner.os }}-
+
+      - name: Lint
+        run: ./gradlew :sharedLogic:ktlintCheck :sharedLogic:detekt
+
+      - name: Testes
+        run: ./gradlew :sharedLogic:iosSimulatorArm64Test
+
+  ios:
+    name: iOS (swiftlint + testes)
+    runs-on: macos-26
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Cache do Kotlin/Native
+        uses: actions/cache@v4
+        with:
+          path: ~/.konan
+          key: konan-${{ runner.os }}-${{ hashFiles('gradle/libs.versions.toml') }}
+          restore-keys: konan-${{ runner.os }}-
+
+      - name: SwiftLint
+        working-directory: iosApp
+        run: |
+          brew install swiftlint
+          swiftlint lint --strict --quiet
+
+      # Sem Secrets.xcconfig o token fica vazio: os testes não chamam a API real.
+      - name: Testes
+        working-directory: iosApp
+        run: |
+          set -o pipefail
+          xcodebuild test \
+            -project iosApp.xcodeproj \
+            -scheme iosApp \
+            -destination "$IOS_DESTINATION" \
+            -resultBundlePath "$RUNNER_TEMP/tests.xcresult" \
+            CODE_SIGNING_ALLOWED=NO
+
+      - name: Resultado dos testes
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tests.xcresult
+          path: ${{ runner.temp }}/tests.xcresult

@@ -1,4 +1,20 @@
+![CI](https://github.com/siepmann/intelbras-crud/actions/workflows/ci.yml/badge.svg?branch=develop)
+
 This is a Kotlin Multiplatform project targeting Android, iOS.
+
+### Configuração da API
+
+A URL base e o token da API não ficam versionados com valor real.
+
+- **iOS:** copie `iosApp/Configuration/Secrets.xcconfig.example` para `iosApp/Configuration/Secrets.xcconfig`
+  e preencha `API_TOKEN` (e `API_BASE_URL`, se precisar trocar a URL).
+- **Android:** copie as linhas de `local.properties.example` para `local.properties`.
+
+### Fluxo de branches (GitFlow)
+
+- `master`: versão estável. `develop`: integração.
+- Cada feature sai de `develop` em `feature/<nome>` e volta por Pull Request para `develop`.
+- Todo PR para `develop` (ou `master`) roda o CI: lint, testes do shared e testes do iOS (snapshots no iPhone 17).
 
 * [/iosApp](./iosApp/iosApp) contains an iOS application. Even if you’re sharing your UI with Compose Multiplatform,
   you need this entry point for your iOS app. This is also where you should add SwiftUI code for your project.
