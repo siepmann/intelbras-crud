@@ -26,8 +26,8 @@ struct DashboardView: View {
         .overlay {
             if viewModel.deleteTarget != nil {
                 ConfirmationDialog(
-                    title: "Remover dispositivo?",
-                    message: "Você tem certeza que deseja remover este dispositivo?",
+                    title: Strings.Dashboard.deleteTitle,
+                    message: Strings.Dashboard.deleteMessage,
                     isBusy: viewModel.isDeleting,
                     onConfirm: viewModel.confirmDelete,
                     onCancel: viewModel.cancelDelete
@@ -58,7 +58,7 @@ struct DashboardContent: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text("Meus dispositivos")
+            Text(Strings.Dashboard.title)
                 .font(.app(24, .semibold))
                 .accessibilityAddTraits(.isHeader)
                 .padding(.top, AppSpacing.xl)
@@ -91,7 +91,7 @@ struct DashboardContent: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: AppSpacing.md) {
                     if let syncError {
-                        Text("\(syncError) Mostrando os últimos dados salvos.")
+                        Text(Strings.Dashboard.staleData(syncError))
                             .font(.app(14))
                             .foregroundStyle(AppColor.error)
                     }
@@ -102,9 +102,9 @@ struct DashboardContent: View {
             .scrollDismissesKeyboard(.interactively)
             .refreshable { await onRefresh() }
         case .noResults:
-            StatusView(kind: .empty(message: "Nenhum dispositivo encontrado."))
+            StatusView(kind: .empty(message: Strings.Dashboard.noResults.string))
         case .empty:
-            scrollable(StatusView(kind: .empty(message: "Nenhum dispositivo cadastrado."), onRetry: onRetry))
+            scrollable(StatusView(kind: .empty(message: Strings.Dashboard.empty.string), onRetry: onRetry))
         case .error(let message):
             scrollable(StatusView(kind: .error(message: message), onRetry: onRetry))
         }
@@ -114,7 +114,7 @@ struct DashboardContent: View {
         Button(action: onAdd) {
             HStack(spacing: AppSpacing.md) {
                 Image("ic_add")
-                Text("Adicionar")
+                Text(Strings.Dashboard.add)
                     .font(.app(16))
             }
             .foregroundStyle(AppColor.textPrimary)
@@ -136,14 +136,9 @@ struct DashboardContent: View {
     private var deviceCount: String {
         switch state {
         case .content(let rows, _):
-            let count = rows.count == 1 ? "1 dispositivo" : "\(rows.count) dispositivos"
-            var parts = [count]
-            if syncSummary.pending > 0 {
-                parts.append(syncSummary.pending == 1 ? "1 pendente" : "\(syncSummary.pending) pendentes")
-            }
-            if syncSummary.failed > 0 {
-                parts.append(syncSummary.failed == 1 ? "1 com falha" : "\(syncSummary.failed) com falha")
-            }
+            var parts = [Strings.Dashboard.devices(rows.count).string]
+            if syncSummary.pending > 0 { parts.append(Strings.Dashboard.pending(syncSummary.pending).string) }
+            if syncSummary.failed > 0 { parts.append(Strings.Dashboard.failed(syncSummary.failed).string) }
             return parts.joined(separator: " · ")
         case .noResults, .loading, .empty, .error: return " "
         }

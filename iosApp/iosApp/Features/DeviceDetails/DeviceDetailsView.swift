@@ -22,9 +22,9 @@ struct DeviceDetailsView: View {
                     .font(.system(size: 20, weight: .regular))
                     .frame(width: AppSize.minTouchTarget, height: AppSize.minTouchTarget)
             }
-            .accessibilityLabel("Voltar")
+            .accessibilityLabel(Text(Strings.Common.back))
 
-            Text("Informações")
+            Text(Strings.Details.title)
                 .font(.app(20, .semibold))
                 .accessibilityAddTraits(.isHeader)
         }
@@ -37,7 +37,7 @@ struct DeviceDetailsView: View {
         case .loading:
             StatusView(kind: .loading)
         case .notFound:
-            StatusView(kind: .empty(message: "Dispositivo não encontrado."))
+            StatusView(kind: .empty(message: Strings.Common.notFound.string))
         case .content(let model):
             ScrollView {
                 VStack(spacing: AppSpacing.md) {
@@ -55,7 +55,7 @@ struct DeviceDetailsView: View {
                 DeviceTypeIcon(kind: model.kind)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(model.name).font(.app(18, .semibold))
-                    Text("Ativo").font(.app(14))
+                    Text(Strings.Details.active).font(.app(14))
                 }
                 Spacer()
             }
@@ -76,7 +76,7 @@ struct DeviceDetailsView: View {
                                 Image("ic_copy")
                                     .frame(width: AppSize.icon, height: AppSize.icon)
                             }
-                            .accessibilityLabel("Copiar \(row.label)")
+                            .accessibilityLabel(Text(Strings.Details.copy(row.label)))
                         }
                     }
                     .font(.app(16))

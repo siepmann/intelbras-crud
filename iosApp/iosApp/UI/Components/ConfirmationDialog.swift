@@ -2,10 +2,10 @@ import SwiftUI
 
 /// Diálogo de confirmação sobre fundo escurecido, com ação destrutiva e cancelar.
 struct ConfirmationDialog: View {
-    let title: String
-    let message: String
-    var confirmTitle = "Confirmar"
-    var cancelTitle = "Cancelar"
+    let title: LocalizedStringResource
+    let message: LocalizedStringResource
+    var confirmTitle = Strings.Common.confirm
+    var cancelTitle = Strings.Common.cancel
     var isBusy = false
     let onConfirm: () -> Void
     let onCancel: () -> Void

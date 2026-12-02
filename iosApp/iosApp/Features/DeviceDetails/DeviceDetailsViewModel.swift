@@ -49,7 +49,7 @@ final class DeviceDetailsViewModel: ObservableObject {
 
     func copyValue(of row: DeviceDetailRow) {
         copy(row.value)
-        onFeedback(.success("\(row.label) copiado."))
+        onFeedback(.success(Strings.Details.copied(row.label).string))
     }
 
     func back() {

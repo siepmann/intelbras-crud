@@ -62,14 +62,14 @@ struct DeviceActionsSheet: View {
         .foregroundStyle(action == .delete ? AppColor.error : AppColor.textPrimary)
     }
 
-    private func title(for action: DeviceAction) -> String {
+    private func title(for action: DeviceAction) -> LocalizedStringResource {
         switch action {
-        case .info: return "Informações"
-        case .edit: return "Editar dispositivo"
-        case .retrySync: return "Tentar enviar novamente"
-        case .discardChanges: return "Descartar alterações"
-        case .toggleFavorite: return device.isFavorite ? "Remover favorito" : "Marcar favorito"
-        case .delete: return "Remover dispositivo"
+        case .info: return Strings.Action.info
+        case .edit: return Strings.Action.edit
+        case .retrySync: return Strings.Action.retrySync
+        case .discardChanges: return Strings.Action.discardChanges
+        case .toggleFavorite: return device.isFavorite ? Strings.Action.unfavorite : Strings.Action.favorite
+        case .delete: return Strings.Action.delete
         }
     }
 

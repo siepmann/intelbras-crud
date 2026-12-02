@@ -20,7 +20,7 @@ struct SearchBar: View {
                         .foregroundStyle(AppColor.textPrimary)
                         .frame(width: AppSize.minTouchTarget, height: AppSize.minTouchTarget)
                 }
-                .accessibilityLabel("Limpar busca")
+                .accessibilityLabel(Text(Strings.Dashboard.clearSearch))
             }
         }
         .padding(.leading, AppSpacing.lg)
@@ -32,7 +32,8 @@ struct SearchBar: View {
 
     @ViewBuilder
     private var field: some View {
-        let textField = TextField("", text: $text, prompt: Text("Pesquisar").foregroundColor(AppColor.textSecondary))
+        let prompt = Text(Strings.Dashboard.search).foregroundColor(AppColor.textSecondary)
+        let textField = TextField("", text: $text, prompt: prompt)
             .font(.app(14))
             .foregroundStyle(AppColor.textPrimary)
             .tint(AppColor.primary)

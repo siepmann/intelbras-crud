@@ -163,7 +163,7 @@ final class DashboardViewModel: ObservableObject {
         deleteTask = Task { [listing, onFeedback] in
             do {
                 let result = try await listing.delete(id: device.id, kind: device.kind)
-                onFeedback(result.feedback(done: "Dispositivo removido.", offline: "Removido offline."))
+                onFeedback(result.feedback(done: Strings.Form.deleted, offline: Strings.Sync.removedOffline))
             } catch {
                 onFeedback(.error(from: error))
             }

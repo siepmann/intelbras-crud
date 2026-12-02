@@ -23,7 +23,7 @@ struct StatusView: View {
                     .foregroundStyle(AppColor.textPrimary)
                     .multilineTextAlignment(.center)
                 if let onRetry {
-                    Button("Tentar novamente", action: onRetry)
+                    Button(action: onRetry) { Text(Strings.Common.retry) }
                         .font(.app(14, .semibold))
                         .foregroundStyle(AppColor.primary)
                         .frame(minHeight: AppSize.minTouchTarget)

@@ -8,12 +8,12 @@ enum DeviceFilterOption: CaseIterable, Identifiable {
 
     var id: Self { self }
 
-    var title: String {
+    var title: LocalizedStringResource {
         switch self {
-        case .all: return "Todos"
-        case .favorites: return "Favoritos"
-        case .video: return "Câmeras"
-        case .alarm: return "Alarmes"
+        case .all: return Strings.Filter.all
+        case .favorites: return Strings.Filter.favorites
+        case .video: return Strings.Filter.video
+        case .alarm: return Strings.Filter.alarm
         }
     }
 }

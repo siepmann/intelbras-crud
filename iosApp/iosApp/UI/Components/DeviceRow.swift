@@ -34,11 +34,11 @@ struct SyncBadge: View {
 
     private var isFailed: Bool { state == .failed }
 
-    private var title: String? {
+    private var title: LocalizedStringResource? {
         switch state {
         case .synced: return nil
-        case .pending: return "Pendente"
-        case .failed: return "Falhou"
+        case .pending: return Strings.Sync.pending
+        case .failed: return Strings.Sync.failed
         }
     }
 }
@@ -54,7 +54,7 @@ struct DeviceTypeIcon: View {
             .frame(width: AppSize.deviceIcon, height: AppSize.deviceIcon)
             .background(AppColor.background, in: RoundedRectangle(cornerRadius: AppRadius.card))
             .overlay(RoundedRectangle(cornerRadius: AppRadius.card).stroke(AppColor.surfaceStrong, lineWidth: 1))
-            .accessibilityLabel(kind.title)
+            .accessibilityLabel(Text(kind.title))
     }
 }
 
@@ -85,7 +85,7 @@ struct DeviceRow: View {
                     .foregroundStyle(AppColor.textPrimary)
                     .frame(width: AppSize.minTouchTarget, height: AppSize.minTouchTarget)
             }
-            .accessibilityLabel("Mais ações de \(model.name)")
+            .accessibilityLabel(Text(Strings.Dashboard.moreActions(for: model.name)))
         }
         .padding(.leading, AppSpacing.lg)
         .padding(.trailing, AppSpacing.xs)

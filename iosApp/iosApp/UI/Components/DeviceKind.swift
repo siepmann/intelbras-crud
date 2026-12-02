@@ -11,10 +11,10 @@ enum DeviceKind: Equatable {
         }
     }
 
-    var title: String {
+    var title: LocalizedStringResource {
         switch self {
-        case .alarm: return "Alarme"
-        case .video: return "Câmera"
+        case .alarm: return Strings.Kind.alarm
+        case .video: return Strings.Kind.video
         }
     }
 }

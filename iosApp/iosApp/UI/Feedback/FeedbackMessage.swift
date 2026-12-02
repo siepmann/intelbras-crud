@@ -30,10 +30,10 @@ enum WriteResult: Equatable {
     case queued
 
     /// Escritas na fila não foram "concluídas" de fato; o aviso diz que serão enviadas depois.
-    func feedback(done: String, offline: String) -> FeedbackMessage {
+    func feedback(done: LocalizedStringResource, offline: LocalizedStringResource) -> FeedbackMessage {
         switch self {
-        case .synced: return .success(done)
-        case .queued: return .success("\(offline) Será enviado quando houver conexão.")
+        case .synced: return .success(done.string)
+        case .queued: return .success("\(offline.string) \(Strings.Sync.willBeSent.string)")
         }
     }
 }

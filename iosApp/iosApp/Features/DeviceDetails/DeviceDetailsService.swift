@@ -32,9 +32,9 @@ struct SharedDeviceDetailsService: DeviceDetailsService {
                 name: alarm.name,
                 kind: .alarm,
                 rows: [
-                    DeviceDetailRow(label: "Tipo", value: "Alarme"),
+                    DeviceDetailRow(label: Strings.Details.type.string, value: Strings.Kind.alarm.string),
                     DeviceDetailRow(
-                        label: "MAC Address",
+                        label: Strings.Details.macAddress.string,
                         value: DeviceValidator.shared.formatMac(mac: alarm.macAddress),
                         isCopyable: true
                     )
@@ -45,9 +45,9 @@ struct SharedDeviceDetailsService: DeviceDetailsService {
                 name: video.name,
                 kind: .video,
                 rows: [
-                    DeviceDetailRow(label: "Tipo", value: "Vídeo"),
-                    DeviceDetailRow(label: "Número de série", value: video.serial, isCopyable: true),
-                    DeviceDetailRow(label: "Usuário", value: video.username)
+                    DeviceDetailRow(label: Strings.Details.type.string, value: Strings.Kind.videoType.string),
+                    DeviceDetailRow(label: Strings.Form.serial.string, value: video.serial, isCopyable: true),
+                    DeviceDetailRow(label: Strings.Form.username.string, value: video.username)
                 ]
             )
         }

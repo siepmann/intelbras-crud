@@ -33,7 +33,7 @@ struct DeviceFormView: View {
                 Image("ic_close")
                     .frame(width: AppSize.minTouchTarget, height: AppSize.minTouchTarget)
             }
-            .accessibilityLabel("Fechar")
+            .accessibilityLabel(Text(Strings.Common.close))
 
             Text(viewModel.title)
                 .font(.app(20, .semibold))
@@ -45,7 +45,7 @@ struct DeviceFormView: View {
                 if viewModel.isSaving {
                     ProgressView().tint(AppColor.primary)
                 } else {
-                    Text("Salvar").font(.app(16, .semibold))
+                    Text(Strings.Common.save).font(.app(16, .semibold))
                 }
             }
             .foregroundStyle(AppColor.primary)
@@ -57,19 +57,19 @@ struct DeviceFormView: View {
 
     private var kindPicker: some View {
         VStack(alignment: .leading, spacing: AppSpacing.sm) {
-            Text("Tipo de dispositivo")
+            Text(Strings.Form.deviceType)
                 .font(.app(14, .semibold))
 
             HStack(spacing: 0) {
-                segment(title: "Alarme", kind: .alarm)
-                segment(title: "Vídeo", kind: .video)
+                segment(title: Strings.Kind.alarm, kind: .alarm)
+                segment(title: Strings.Kind.videoType, kind: .video)
             }
             .padding(4)
             .background(AppColor.surfaceStrong, in: RoundedRectangle(cornerRadius: AppRadius.card))
         }
     }
 
-    private func segment(title: String, kind: DeviceKind) -> some View {
+    private func segment(title: LocalizedStringResource, kind: DeviceKind) -> some View {
         let isSelected = viewModel.input.kind == kind
         return Button { viewModel.input.kind = kind } label: {
             Text(title)
@@ -87,18 +87,18 @@ struct DeviceFormView: View {
 
     @ViewBuilder
     private var fields: some View {
-        AppTextField(title: "Nome", text: $viewModel.input.name, error: viewModel.errorMessage(for: .name))
+        AppTextField(title: Strings.Form.name, text: $viewModel.input.name, error: viewModel.errorMessage(for: .name))
         switch viewModel.input.kind {
         case .alarm:
             AppTextField(
-                title: "Endereço MAC",
+                title: Strings.Form.macAddress,
                 text: $viewModel.input.macAddress,
                 error: viewModel.errorMessage(for: .macAddress),
                 keyboard: .asciiCapable,
                 autocapitalization: .characters
             )
             AppTextField(
-                title: "Senha",
+                title: Strings.Form.password,
                 text: $viewModel.input.password,
                 error: viewModel.errorMessage(for: .password),
                 isSecure: true,
@@ -107,19 +107,19 @@ struct DeviceFormView: View {
             )
         case .video:
             AppTextField(
-                title: "Número de série",
+                title: Strings.Form.serial,
                 text: $viewModel.input.serial,
                 error: viewModel.errorMessage(for: .serial),
                 autocapitalization: .characters
             )
             AppTextField(
-                title: "Usuário",
+                title: Strings.Form.username,
                 text: $viewModel.input.username,
                 error: viewModel.errorMessage(for: .username),
                 autocapitalization: .never
             )
             AppTextField(
-                title: "Senha",
+                title: Strings.Form.password,
                 text: $viewModel.input.password,
                 error: viewModel.errorMessage(for: .password),
                 isSecure: true,

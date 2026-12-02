@@ -2,7 +2,7 @@ import SwiftUI
 
 /// Campo de formulário com o título como rótulo flutuante (dentro do campo vazio e sobre a borda quando preenchido/focado), mensagem de erro e, opcionalmente, botão de mostrar/ocultar o texto.
 struct AppTextField: View {
-    let title: String
+    let title: LocalizedStringResource
     @Binding var text: String
     var error: String?
     var isSecure = false
@@ -12,7 +12,7 @@ struct AppTextField: View {
     @FocusState private var isFocused: Bool
 
     init(
-        title: String,
+        title: LocalizedStringResource,
         text: Binding<String>,
         error: String? = nil,
         isSecure: Bool = false,
@@ -39,7 +39,7 @@ struct AppTextField: View {
                             .foregroundStyle(AppColor.textSecondary)
                             .frame(width: AppSize.minTouchTarget, height: AppSize.minTouchTarget)
                     }
-                    .accessibilityLabel(isRevealed ? "Ocultar senha" : "Mostrar senha")
+                    .accessibilityLabel(Text(isRevealed ? Strings.Form.hidePassword : Strings.Form.showPassword))
                 }
             }
             .padding(.leading, AppSpacing.lg)

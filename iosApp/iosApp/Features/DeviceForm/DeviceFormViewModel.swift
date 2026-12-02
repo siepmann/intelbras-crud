@@ -24,7 +24,7 @@ final class DeviceFormViewModel: ObservableObject {
     private let onCancel: () -> Void
     private var original: DeviceFormInput?
 
-    var title: String { mode == .create ? "Novo dispositivo" : "Editar dispositivo" }
+    var title: String { (mode == .create ? Strings.Form.newDevice : Strings.Form.editDevice).string }
     var isEditing: Bool { mode != .create }
 
     // MARK: - Init
@@ -92,8 +92,8 @@ final class DeviceFormViewModel: ObservableObject {
             case .edit(let id): result = try await service.update(id: id, input: input)
             }
             onFeedback(result.feedback(
-                done: isEditing ? "Dispositivo atualizado." : "Dispositivo adicionado.",
-                offline: "Salvo offline."
+                done: isEditing ? Strings.Form.updated : Strings.Form.created,
+                offline: Strings.Sync.savedOffline
             ))
             onSaved()
         } catch DeviceFormError.conflict(let field) {

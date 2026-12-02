@@ -16,11 +16,11 @@ enum DeviceFormIssue: Equatable {
 
     func message(for field: DeviceFormField) -> String {
         switch self {
-        case .required: return "Campo obrigatório"
-        case .invalidMac: return "MAC inválido. Use 12 caracteres hexadecimais, como AA:BB:CC:DD:EE:FF"
-        case .invalidPassword: return "A senha deve ter 4 ou 6 dígitos"
+        case .required: return Strings.Form.required.string
+        case .invalidMac: return Strings.Form.invalidMac.string
+        case .invalidPassword: return Strings.Form.invalidPassword.string
         case .duplicate:
-            return field == .macAddress ? "Já existe uma central com esse MAC" : "Já existe uma câmera com esse serial"
+            return (field == .macAddress ? Strings.Form.duplicateMac : Strings.Form.duplicateSerial).string
         }
     }
 }
