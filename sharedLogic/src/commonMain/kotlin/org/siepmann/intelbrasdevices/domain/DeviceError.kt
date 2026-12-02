@@ -18,8 +18,10 @@ sealed class DeviceError(
 
     class NotFound : DeviceError("Dispositivo não encontrado")
 
-    /** 409: MAC (alarme) ou serial (vídeo) já cadastrado. */
-    class Conflict : DeviceError("Já existe um dispositivo com esse identificador")
+    /** 409: MAC (alarme) ou serial (vídeo) já cadastrado; [field] indica qual campo duplicou, quando conhecido. */
+    class Conflict(
+        val field: DeviceField? = null,
+    ) : DeviceError("Já existe um dispositivo com esse identificador")
 
     class Unknown(
         cause: Throwable? = null,
