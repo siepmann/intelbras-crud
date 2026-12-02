@@ -3,9 +3,11 @@ import SwiftUI
 
 @main
 struct IntelbrasDevicesApp: App {
-    @StateObject private var coordinator = AppCoordinator()
+    /// O target de testes roda dentro do app; nele nada de rede nem de Koin.
+    private static let isRunningTests = ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil
 
     init() {
+        guard !Self.isRunningTests else { return }
         let configuration = AppConfiguration.fromBundle()
         #if DEBUG
         let logRequests = true
@@ -21,7 +23,11 @@ struct IntelbrasDevicesApp: App {
 
     var body: some Scene {
         WindowGroup {
-            RootView(coordinator: coordinator)
+            if Self.isRunningTests {
+                Color.clear
+            } else {
+                LiveRootView()
+            }
         }
     }
 }
