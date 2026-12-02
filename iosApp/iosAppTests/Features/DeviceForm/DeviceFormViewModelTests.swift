@@ -131,6 +131,42 @@ struct DeviceFormViewModelTests {
         #expect(sut.errorMessage(for: .name) == nil)
     }
 
+    // MARK: - Password limit
+
+    @Test func alarmPassword_shouldKeepOnlyDigitsUpToSix() {
+        // Given
+        let sut = DeviceFormViewModel(service: spy)
+
+        // When
+        sut.input.password = "12a3-4567890"
+
+        // Then
+        #expect(sut.input.password == "123456")
+    }
+
+    @Test func videoPassword_shouldAllowAnyCharactersUpToSixteen() {
+        // Given
+        let sut = DeviceFormViewModel(service: spy)
+        sut.input.kind = .video
+
+        // When
+        sut.input.password = "Ab1!@#cdEF234567xyz"
+
+        // Then
+        #expect(sut.input.password == "Ab1!@#cdEF234567")
+    }
+
+    @Test func alarmPassword_whenTypingBelowLimit_shouldNotShowError() async {
+        // Given
+        let sut = DeviceFormViewModel(service: spy)
+
+        // When
+        sut.input.password = "12"
+
+        // Then
+        #expect(sut.errorMessage(for: .password) == nil)
+    }
+
     // MARK: - Shared validation
 
     @Test func sharedValidation_withEmptyAlarm_shouldRequireNameMacAndPassword() {

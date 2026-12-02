@@ -6,13 +6,19 @@ final class DeviceFormViewModel: ObservableObject {
     // MARK: - State
 
     @Published var input = DeviceFormInput() {
-        didSet { clearEditedErrors(from: oldValue) }
+        didSet {
+            limitPassword()
+            clearEditedErrors(from: oldValue)
+        }
     }
     @Published var isPasswordVisible = false
     @Published private(set) var issues: [DeviceFormField: DeviceFormIssue] = [:]
     @Published private(set) var submitError: String?
     @Published private(set) var isSaving = false
     @Published private(set) var isLoading = false
+
+    static let alarmPasswordMaxLength = 6
+    static let videoPasswordMaxLength = 16
 
     let mode: DeviceFormMode
 
@@ -107,6 +113,16 @@ final class DeviceFormViewModel: ObservableObject {
 
     // MARK: - Private
 
+    /// Alarme: só dígitos, até 6. Vídeo: qualquer caractere, até 16. Digitar além do limite é ignorado.
+    private func limitPassword() {
+        let limited: String
+        switch input.kind {
+        case .alarm: limited = String(input.password.filter(\.isASCIINumber).prefix(Self.alarmPasswordMaxLength))
+        case .video: limited = String(input.password.prefix(Self.videoPasswordMaxLength))
+        }
+        if limited != input.password { input.password = limited }
+    }
+
     /// Corrigir um campo remove só o erro dele; trocar o tipo descarta erros dos campos que somem.
     private func clearEditedErrors(from old: DeviceFormInput) {
         guard !issues.isEmpty || submitError != nil else { return }
@@ -121,4 +137,8 @@ final class DeviceFormViewModel: ObservableObject {
         if old.username != input.username { issues[.username] = nil }
         if old.password != input.password { issues[.password] = nil }
     }
+}
+
+private extension Character {
+    var isASCIINumber: Bool { isASCII && isNumber }
 }
