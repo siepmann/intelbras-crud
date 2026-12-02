@@ -114,11 +114,11 @@ struct DashboardContent: View {
         }
     }
 
+    /// Um espaço (e não "") mantém a altura da linha e evita salto no layout.
     private var deviceCount: String {
         switch state {
         case .content(let rows, _): return rows.count == 1 ? "1 dispositivo" : "\(rows.count) dispositivos"
-        case .noResults: return "0 dispositivos"
-        case .loading, .empty, .error: return " "
+        case .noResults, .loading, .empty, .error: return " "
         }
     }
 
