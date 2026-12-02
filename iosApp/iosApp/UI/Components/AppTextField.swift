@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Campo de formulário com o título como *placeholder*, mensagem de erro e, opcionalmente, botão de mostrar/ocultar o texto.
+/// Campo de formulário com o título como rótulo flutuante (dentro do campo vazio e sobre a borda quando preenchido/focado), mensagem de erro e, opcionalmente, botão de mostrar/ocultar o texto.
 struct AppTextField: View {
     let title: String
     @Binding var text: String
@@ -9,6 +9,7 @@ struct AppTextField: View {
     @Binding var isRevealed: Bool
     var keyboard: UIKeyboardType = .default
     var autocapitalization: TextInputAutocapitalization = .sentences
+    @FocusState private var isFocused: Bool
 
     init(
         title: String,
@@ -49,6 +50,7 @@ struct AppTextField: View {
                 RoundedRectangle(cornerRadius: AppRadius.card)
                     .stroke(error == nil ? AppColor.borderField : AppColor.error, lineWidth: 1)
             )
+            .overlay(alignment: .topLeading) { floatingLabel }
 
             if let error {
                 Text(error)
@@ -68,18 +70,30 @@ struct AppTextField: View {
         }
     }
 
-    private var placeholder: Text {
-        Text(title).foregroundColor(AppColor.textSecondary)
+    private var isFloating: Bool { isFocused || !text.isEmpty }
+
+    private var floatingLabel: some View {
+        Text(title)
+            .font(.app(isFloating ? 12 : 16))
+            .foregroundStyle(error == nil ? AppColor.textSecondary : AppColor.error)
+            .padding(.horizontal, isFloating ? AppSpacing.xs : 0)
+            .background(isFloating ? AppColor.background : .clear)
+            .padding(.leading, isFloating ? AppSpacing.md : AppSpacing.lg)
+            .offset(y: isFloating ? -8 : 17)
+            .allowsHitTesting(false)
+            .animation(.easeOut(duration: 0.15), value: isFloating)
     }
 
     @ViewBuilder
     private var input: some View {
         if isSecure && !isRevealed {
-            SecureField("", text: $text, prompt: placeholder)
+            SecureField("", text: $text)
+                .focused($isFocused)
                 .font(.app(16))
                 .keyboardType(keyboard)
         } else {
-            TextField("", text: $text, prompt: placeholder)
+            TextField("", text: $text)
+                .focused($isFocused)
                 .font(.app(16))
                 .keyboardType(keyboard)
                 .textInputAutocapitalization(autocapitalization)
