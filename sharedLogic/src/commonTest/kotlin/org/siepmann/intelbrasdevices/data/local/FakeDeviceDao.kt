@@ -1,0 +1,64 @@
+package org.siepmann.intelbrasdevices.data.local
+
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.map
+import org.siepmann.intelbrasdevices.domain.DeviceType
+
+/** DAO em memória; o SQL real é coberto pelos testes de integração do Room. */
+class FakeDeviceDao(
+    initial: List<DeviceEntity> = emptyList(),
+) : DeviceDao {
+    private val state = MutableStateFlow(initial)
+    val devices: List<DeviceEntity> get() = state.value
+
+    override fun observeAll(): Flow<List<DeviceEntity>> = state
+
+    override fun observeFiltered(
+        query: String,
+        type: DeviceType?,
+        onlyFavorites: Boolean,
+    ): Flow<List<DeviceEntity>> =
+        state.map { list ->
+            list.filter {
+                it.name.contains(query, ignoreCase = true) &&
+                    (type == null || it.type == type) &&
+                    (!onlyFavorites || it.isFavorite)
+            }
+        }
+
+    override fun observeById(id: String): Flow<DeviceEntity?> = state.map { list -> list.firstOrNull { it.id == id } }
+
+    override suspend fun upsertFromServer(
+        id: String,
+        type: DeviceType,
+        name: String,
+        macAddress: String?,
+        serial: String?,
+        username: String?,
+        password: String,
+    ) {
+        val current = state.value.firstOrNull { it.id == id }
+        val updated = DeviceEntity(id, type, name, macAddress, serial, username, password, current?.isFavorite ?: false)
+        state.value = state.value.filterNot { it.id == id } + updated
+    }
+
+    override suspend fun deleteAllExcept(keepIds: List<String>) {
+        state.value = state.value.filter { it.id in keepIds }
+    }
+
+    override suspend fun deleteAll() {
+        state.value = emptyList()
+    }
+
+    override suspend fun delete(id: String) {
+        state.value = state.value.filterNot { it.id == id }
+    }
+
+    override suspend fun setFavorite(
+        id: String,
+        favorite: Boolean,
+    ) {
+        state.value = state.value.map { if (it.id == id) it.copy(isFavorite = favorite) else it }
+    }
+}
