@@ -2,7 +2,7 @@ import SharedLogic
 
 /// Contrato entre o ViewModel e o módulo compartilhado; permite trocar o repositório por um spy nos testes.
 protocol DeviceListing {
-    func observeDevices() -> AsyncStream<[DeviceRowModel]>
+    func observeDevices(query: String, filter: DeviceFilterOption) -> AsyncStream<[DeviceRowModel]>
     func refresh() async throws
 }
 
@@ -14,11 +14,11 @@ struct SharedDeviceListing: DeviceListing {
         self.repository = repository
     }
 
-    func observeDevices() -> AsyncStream<[DeviceRowModel]> {
+    func observeDevices(query: String, filter: DeviceFilterOption) -> AsyncStream<[DeviceRowModel]> {
         let repository = repository
         return AsyncStream { continuation in
             let task = Task {
-                for await devices in repository.observeDevices(query: "", filter: .all) {
+                for await devices in repository.observeDevices(query: query, filter: filter.shared) {
                     continuation.yield(devices.map(Self.makeRow))
                 }
                 continuation.finish()
@@ -41,6 +41,17 @@ struct SharedDeviceListing: DeviceListing {
             return DeviceRowModel(
                 id: video.id, name: video.name, subtitle: video.serial, kind: .video, isFavorite: video.isFavorite
             )
+        }
+    }
+}
+
+private extension DeviceFilterOption {
+    var shared: DeviceFilter {
+        switch self {
+        case .all: return .all
+        case .favorites: return .favorites
+        case .video: return .video
+        case .alarm: return .alarm
         }
     }
 }

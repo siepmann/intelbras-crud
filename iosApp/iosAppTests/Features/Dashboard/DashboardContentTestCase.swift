@@ -40,6 +40,28 @@ final class DashboardContentTestCase: XCTestCase {
         assertSnapshot(matching: sut, size: size)
     }
 
+    func test_view_withSearchAndFilter_shouldShowFilledSearchAndSelectedChip() {
+        // Given / When
+        let sut = makeSut(
+            state: .content([
+                DeviceRowModel(id: "1", name: "Central Sala", subtitle: "AABBCCDDEEFF", kind: .alarm, isFavorite: true)
+            ], syncError: nil),
+            searchText: "sala",
+            filter: .alarm
+        )
+
+        // Then
+        assertSnapshot(matching: sut, size: size)
+    }
+
+    func test_view_withNoResults_shouldKeepSearchAndShowMessage() {
+        // Given / When
+        let sut = makeSut(state: .noResults, searchText: "xyz", filter: .favorites)
+
+        // Then
+        assertSnapshot(matching: sut, size: size)
+    }
+
     func test_view_withEmpty_shouldMatchSnapshot() {
         // Given / When
         let sut = makeSut(state: .empty)
@@ -58,7 +80,18 @@ final class DashboardContentTestCase: XCTestCase {
 
     // MARK: - Helpers
 
-    private func makeSut(state: DashboardViewModel.State) -> some View {
-        DashboardContent(state: state, onRefresh: {}, onRetry: {}, onAdd: {})
+    private func makeSut(
+        state: DashboardViewModel.State,
+        searchText: String = "",
+        filter: DeviceFilterOption = .all
+    ) -> some View {
+        DashboardContent(
+            state: state,
+            searchText: .constant(searchText),
+            filter: .constant(filter),
+            onRefresh: {},
+            onRetry: {},
+            onAdd: {}
+        )
     }
 }

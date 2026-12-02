@@ -6,18 +6,23 @@ struct DashboardView: View {
     var body: some View {
         DashboardContent(
             state: viewModel.state,
+            searchText: Binding(get: { viewModel.searchText }, set: viewModel.updateSearchText),
+            filter: Binding(get: { viewModel.criteria.filter }, set: viewModel.select(filter:)),
             onRefresh: { await viewModel.refresh() },
             onRetry: { Task { await viewModel.refresh() } },
             onAdd: {}
         )
         .toolbar(.hidden, for: .navigationBar)
-        .task { await viewModel.start() }
+        .task(id: viewModel.criteria) { await viewModel.observe() }
+        .task { await viewModel.refresh() }
     }
 }
 
 /// Parte sem estado da tela, usada também nos testes de snapshot.
 struct DashboardContent: View {
     let state: DashboardViewModel.State
+    @Binding var searchText: String
+    @Binding var filter: DeviceFilterOption
     let onRefresh: () async -> Void
     let onRetry: () -> Void
     let onAdd: () -> Void
@@ -30,6 +35,13 @@ struct DashboardContent: View {
                 .padding(.top, AppSpacing.xl)
             Text(deviceCount)
                 .font(.app(14))
+
+            if showsControls {
+                SearchBar(text: $searchText)
+                    .padding(.top, AppSpacing.lg)
+                FilterChips(selection: $filter)
+                    .padding(.top, AppSpacing.md)
+            }
 
             content
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -58,7 +70,10 @@ struct DashboardContent: View {
                 }
                 .padding(.vertical, AppSpacing.lg)
             }
+            .scrollDismissesKeyboard(.interactively)
             .refreshable { await onRefresh() }
+        case .noResults:
+            StatusView(kind: .empty(message: "Nenhum dispositivo encontrado."))
         case .empty:
             scrollable(StatusView(kind: .empty(message: "Nenhum dispositivo cadastrado."), onRetry: onRetry))
         case .error(let message):
@@ -80,8 +95,16 @@ struct DashboardContent: View {
         .padding(.vertical, AppSpacing.lg)
     }
 
+    /// Busca e filtros ficam na tela enquanto houver o que buscar, inclusive quando a busca não acha nada.
+    private var showsControls: Bool {
+        switch state {
+        case .content, .noResults: return true
+        case .loading, .empty, .error: return false
+        }
+    }
+
     private var deviceCount: String {
-        guard case .content(let rows, _) = state else { return "Nenhum dispositivo" }
+        guard case .content(let rows, _) = state else { return "" }
         return rows.count == 1 ? "1 dispositivo" : "\(rows.count) dispositivos"
     }
 
@@ -102,6 +125,8 @@ struct DashboardContent: View {
             DeviceRowModel(id: "1", name: "Central Sala", subtitle: "AABBCCDDEEFF", kind: .alarm, isFavorite: true),
             DeviceRowModel(id: "2", name: "Câmera Garagem", subtitle: "SN-998", kind: .video, isFavorite: false)
         ], syncError: nil),
+        searchText: .constant(""),
+        filter: .constant(.all),
         onRefresh: {},
         onRetry: {},
         onAdd: {}

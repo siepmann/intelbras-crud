@@ -29,7 +29,8 @@ struct DashboardViewModelTests {
         let sut = DashboardViewModel(listing: spy)
 
         // When
-        await sut.start()
+        await sut.observe()
+        await sut.refresh()
 
         // Then
         #expect(sut.state == .content([device], syncError: nil))
@@ -42,7 +43,8 @@ struct DashboardViewModelTests {
         let sut = DashboardViewModel(listing: spy)
 
         // When
-        await sut.start()
+        await sut.observe()
+        await sut.refresh()
 
         // Then
         #expect(sut.state == .empty)
@@ -55,7 +57,8 @@ struct DashboardViewModelTests {
         let sut = DashboardViewModel(listing: spy)
 
         // When
-        await sut.start()
+        await sut.observe()
+        await sut.refresh()
 
         // Then
         #expect(sut.state == .error("Sem conexão"))
@@ -68,7 +71,8 @@ struct DashboardViewModelTests {
         let sut = DashboardViewModel(listing: spy)
 
         // When
-        await sut.start()
+        await sut.observe()
+        await sut.refresh()
 
         // Then
         #expect(sut.state == .content([device], syncError: "Sem conexão"))
@@ -79,7 +83,8 @@ struct DashboardViewModelTests {
         spy.emissions = [[]]
         spy.refreshError = NSError(domain: "test", code: 1, userInfo: [NSLocalizedDescriptionKey: "Falha"])
         let sut = DashboardViewModel(listing: spy)
-        await sut.start()
+        await sut.observe()
+        await sut.refresh()
 
         // When
         spy.refreshError = nil
@@ -88,5 +93,104 @@ struct DashboardViewModelTests {
         // Then
         #expect(sut.state == .empty)
         #expect(spy.refreshCallCount == 2)
+    }
+
+    // MARK: - Search and filters
+
+    @Test func updateSearchText_shouldShowTextImmediatelyAndWaitForDebounce() async {
+        // Given
+        var sleeps: [Duration] = []
+        let sut = DashboardViewModel(listing: spy, sleep: { sleeps.append($0) })
+
+        // When
+        sut.updateSearchText("sal")
+
+        // Then
+        #expect(sut.searchText == "sal")
+        #expect(sut.criteria.query == "")
+
+        await sut.debounceTask?.value
+        #expect(sut.criteria.query == "sal")
+        #expect(sleeps == [.milliseconds(300)])
+    }
+
+    @Test func updateSearchText_whenTypingFast_shouldApplyOnlyTheLastText() async {
+        // Given
+        let sut = DashboardViewModel(listing: spy, sleep: { _ in try Task.checkCancellation() })
+
+        // When
+        sut.updateSearchText("s")
+        sut.updateSearchText("sa")
+        sut.updateSearchText("sala")
+        await sut.debounceTask?.value
+
+        // Then
+        #expect(sut.criteria.query == "sala")
+    }
+
+    @Test func updateSearchText_shouldTrimWhitespace() async {
+        // Given
+        let sut = DashboardViewModel(listing: spy, sleep: { _ in })
+
+        // When
+        sut.updateSearchText("  sala ")
+        await sut.debounceTask?.value
+
+        // Then
+        #expect(sut.criteria.query == "sala")
+    }
+
+    @Test func select_shouldChangeFilterWithoutDebounce() {
+        // Given
+        let sut = DashboardViewModel(listing: spy)
+
+        // When
+        sut.select(filter: .favorites)
+
+        // Then
+        #expect(sut.criteria.filter == .favorites)
+    }
+
+    @Test func observe_afterSearchAndFilter_shouldQueryWithBothCriteria() async {
+        // Given
+        let sut = DashboardViewModel(listing: spy, sleep: { _ in })
+        sut.updateSearchText("sala")
+        await sut.debounceTask?.value
+        sut.select(filter: .alarm)
+
+        // When
+        await sut.observe()
+
+        // Then
+        #expect(spy.observedCriteria == [.init(query: "sala", filter: .alarm)])
+    }
+
+    @Test func observe_whenSearchMatchesNothing_shouldShowNoResults() async {
+        // Given
+        spy.emissionsForCriteria = { query, _ in query.isEmpty ? [[device]] : [[]] }
+        let sut = DashboardViewModel(listing: spy, sleep: { _ in })
+        await sut.observe()
+        sut.updateSearchText("xyz")
+        await sut.debounceTask?.value
+
+        // When
+        await sut.observe()
+
+        // Then
+        #expect(sut.state == .noResults)
+    }
+
+    @Test func observe_whenFilterMatchesNothing_shouldShowNoResultsInsteadOfEmpty() async {
+        // Given
+        spy.emissionsForCriteria = { _, filter in filter == .all ? [[device]] : [[]] }
+        let sut = DashboardViewModel(listing: spy)
+        await sut.observe()
+        sut.select(filter: .favorites)
+
+        // When
+        await sut.observe()
+
+        // Then
+        #expect(sut.state == .noResults)
     }
 }
