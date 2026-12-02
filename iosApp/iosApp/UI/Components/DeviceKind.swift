@@ -1,3 +1,5 @@
+import Foundation
+
 /// Tipo de dispositivo na camada de UI, independente do módulo compartilhado.
 enum DeviceKind: Equatable {
     case alarm
