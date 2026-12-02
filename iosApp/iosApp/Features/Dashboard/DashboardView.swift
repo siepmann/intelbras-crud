@@ -20,7 +20,7 @@ struct DashboardView: View {
         .sheet(item: actionsTarget) { device in
             DeviceActionsSheet(device: device, onSelect: viewModel.perform(_:))
                 .presentationDetents([.height(340)])
-                .modifier(SheetCornerRadius())
+                .modifier(SheetAppearance())
         }
         .toolbar(.hidden, for: .navigationBar)
         .task(id: viewModel.criteria) { await viewModel.observe() }
@@ -145,10 +145,12 @@ struct DashboardContent: View {
     )
 }
 
-private struct SheetCornerRadius: ViewModifier {
+private struct SheetAppearance: ViewModifier {
     func body(content: Content) -> some View {
         if #available(iOS 16.4, *) {
-            content.presentationCornerRadius(24)
+            content
+                .presentationCornerRadius(24)
+                .presentationBackground(AppColor.background)
         } else {
             content
         }
