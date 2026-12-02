@@ -3,6 +3,7 @@ import SwiftUI
 /// Rotas empilhadas sobre o dashboard; ganham casos a cada feature (detalhes, edição).
 enum AppRoute: Hashable {
     case addDevice
+    case editDevice(id: String)
 }
 
 /// Dono da navegação e da criação dos ViewModels.
@@ -27,14 +28,17 @@ final class AppCoordinator: ObservableObject {
         self.formService = formService
     }
 
-    func makeDeviceFormViewModel() -> DeviceFormViewModel {
+    func makeDeviceFormViewModel(mode: DeviceFormMode = .create) -> DeviceFormViewModel {
         DeviceFormViewModel(
             service: formService(),
+            mode: mode,
             onSaved: { [weak self] in self?.path.removeLast() },
             onCancel: { [weak self] in self?.path.removeLast() }
         )
     }
 
-    /// Info, editar e excluir ganham destino nas features F6 a F8.
-    private func handle(_ action: DeviceAction, for device: DeviceRowModel) {}
+    /// Info e excluir ganham destino nas features F7 e F8.
+    private func handle(_ action: DeviceAction, for device: DeviceRowModel) {
+        if action == .edit { path.append(.editDevice(id: device.id)) }
+    }
 }

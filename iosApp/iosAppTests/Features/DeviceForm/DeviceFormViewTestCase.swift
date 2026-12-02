@@ -69,4 +69,19 @@ final class DeviceFormViewTestCase: XCTestCase {
         // When / Then
         assertSnapshot(matching: DeviceFormView(viewModel: viewModel), size: size)
     }
+
+    func test_view_inEditModeWithVideo_shouldShowPrefilledFieldsWithoutKindPicker() async {
+        // Given
+        spy.loadResult = .success(DeviceFormInput(
+            kind: .video, name: "Câmeras", serial: "ABCDE123456789", username: "Admin", password: "123456"
+        ))
+        let viewModel = DeviceFormViewModel(service: spy, mode: .edit(id: "1"))
+        await viewModel.load()
+
+        // When
+        let sut = DeviceFormView(viewModel: viewModel)
+
+        // Then
+        assertSnapshot(matching: sut, size: size)
+    }
 }

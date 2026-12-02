@@ -9,7 +9,7 @@ struct DeviceFormView: View {
 
             ScrollView {
                 VStack(alignment: .leading, spacing: AppSpacing.lg) {
-                    kindPicker
+                    if !viewModel.isEditing { kindPicker }
                     fields
                     if let error = viewModel.submitError {
                         Text(error)
@@ -35,7 +35,7 @@ struct DeviceFormView: View {
             }
             .accessibilityLabel("Fechar")
 
-            Text("Novo dispositivo")
+            Text(viewModel.title)
                 .font(.app(20, .semibold))
                 .accessibilityAddTraits(.isHeader)
 

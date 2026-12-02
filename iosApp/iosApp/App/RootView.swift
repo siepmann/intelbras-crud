@@ -10,6 +10,8 @@ struct RootView: View {
                     switch route {
                     case .addDevice:
                         DeviceFormScreen(viewModel: coordinator.makeDeviceFormViewModel())
+                    case .editDevice(let id):
+                        DeviceFormScreen(viewModel: coordinator.makeDeviceFormViewModel(mode: .edit(id: id)))
                     }
                 }
         }

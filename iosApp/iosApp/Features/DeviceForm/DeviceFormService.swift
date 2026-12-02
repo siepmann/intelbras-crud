@@ -5,6 +5,8 @@ import SharedLogic
 protocol DeviceFormService {
     func validate(_ input: DeviceFormInput) -> [DeviceFormField: DeviceFormIssue]
     func create(_ input: DeviceFormInput) async throws
+    func load(id: String) async throws -> DeviceFormInput
+    func update(id: String, input: DeviceFormInput) async throws
 }
 
 struct SharedDeviceFormService: DeviceFormService {
@@ -35,6 +37,36 @@ struct SharedDeviceFormService: DeviceFormService {
             try await repository.create(draft: Self.makeDraft(from: input))
         } catch {
             throw Self.translate(error)
+        }
+    }
+
+    func load(id: String) async throws -> DeviceFormInput {
+        for await device in repository.observeDevice(id: id) {
+            guard let device else { break }
+            return Self.makeInput(from: device)
+        }
+        throw DeviceFormError.failure("Dispositivo não encontrado")
+    }
+
+    func update(id: String, input: DeviceFormInput) async throws {
+        do {
+            try await repository.update(id: id, draft: Self.makeDraft(from: input))
+        } catch {
+            throw Self.translate(error)
+        }
+    }
+
+    private static func makeInput(from device: Device) -> DeviceFormInput {
+        switch onEnum(of: device) {
+        case .alarm(let alarm):
+            return DeviceFormInput(
+                kind: .alarm, name: alarm.name, macAddress: alarm.macAddress, password: alarm.password
+            )
+        case .video(let video):
+            return DeviceFormInput(
+                kind: .video, name: video.name, serial: video.serial, username: video.username,
+                password: video.password
+            )
         }
     }
 

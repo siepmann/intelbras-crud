@@ -35,6 +35,11 @@ struct DeviceFormInput: Equatable {
     var password = ""
 }
 
+enum DeviceFormMode: Equatable {
+    case create
+    case edit(id: String)
+}
+
 enum DeviceFormError: Error, Equatable {
     case conflict(DeviceFormField)
     case failure(String)

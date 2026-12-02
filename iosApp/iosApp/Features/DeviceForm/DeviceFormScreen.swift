@@ -10,5 +10,6 @@ struct DeviceFormScreen: View {
 
     var body: some View {
         DeviceFormView(viewModel: viewModel)
+            .task { await viewModel.load() }
     }
 }

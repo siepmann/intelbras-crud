@@ -149,4 +149,88 @@ struct DeviceFormViewModelTests {
         // Then
         #expect(issues == [.name: .required, .serial: .required, .username: .required, .password: .required])
     }
+
+    // MARK: - Edit
+
+    private let existing = DeviceFormInput(
+        kind: .alarm, name: "Central Sala", macAddress: "AABBCCDDEEFF", password: "1234"
+    )
+
+    @Test func load_inEditMode_shouldPrefillInputAndTitle() async {
+        // Given
+        spy.loadResult = .success(existing)
+        let sut = DeviceFormViewModel(service: spy, mode: .edit(id: "1"))
+
+        // When
+        await sut.load()
+
+        // Then
+        #expect(sut.input == existing)
+        #expect(sut.title == "Editar dispositivo")
+        #expect(sut.isEditing)
+    }
+
+    @Test func load_whenDeviceIsMissing_shouldShowErrorAndNotSave() async {
+        // Given
+        spy.loadResult = .failure(DeviceFormError.failure("Dispositivo não encontrado"))
+        let sut = DeviceFormViewModel(service: spy, mode: .edit(id: "1"))
+        await sut.load()
+
+        // When
+        await sut.submit()
+
+        // Then
+        #expect(sut.submitError == "Dispositivo não encontrado")
+        #expect(spy.updates.isEmpty)
+    }
+
+    @Test func submit_inEditModeWithoutChanges_shouldCloseWithoutUpdating() async {
+        // Given
+        var saved = 0
+        spy.loadResult = .success(existing)
+        let sut = DeviceFormViewModel(service: spy, mode: .edit(id: "1"), onSaved: { saved += 1 })
+        await sut.load()
+
+        // When
+        await sut.submit()
+
+        // Then
+        #expect(spy.updates.isEmpty)
+        #expect(saved == 1)
+    }
+
+    @Test func submit_inEditModeWithChanges_shouldUpdateById() async {
+        // Given
+        var saved = 0
+        spy.loadResult = .success(existing)
+        let sut = DeviceFormViewModel(service: spy, mode: .edit(id: "42"), onSaved: { saved += 1 })
+        await sut.load()
+        sut.input.name = "Central Garagem"
+
+        // When
+        await sut.submit()
+
+        // Then
+        #expect(spy.updates.map(\.id) == ["42"])
+        #expect(spy.updates.first?.input.name == "Central Garagem")
+        #expect(spy.createdInputs.isEmpty)
+        #expect(saved == 1)
+    }
+
+    @Test func submit_inEditModeWhenServerReportsConflict_shouldShowDuplicateAndStay() async {
+        // Given
+        var saved = 0
+        spy.loadResult = .success(existing)
+        spy.updateError = DeviceFormError.conflict(.macAddress)
+        let sut = DeviceFormViewModel(service: spy, mode: .edit(id: "1"), onSaved: { saved += 1 })
+        await sut.load()
+        sut.input.macAddress = "112233445566"
+
+        // When
+        await sut.submit()
+
+        // Then
+        #expect(sut.errorMessage(for: .macAddress) == "Já existe uma central com esse MAC")
+        #expect(saved == 0)
+    }
 }

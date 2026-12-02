@@ -12,20 +12,29 @@ final class DeviceFormViewModel: ObservableObject {
     @Published private(set) var issues: [DeviceFormField: DeviceFormIssue] = [:]
     @Published private(set) var submitError: String?
     @Published private(set) var isSaving = false
+    @Published private(set) var isLoading = false
+
+    let mode: DeviceFormMode
 
     // MARK: - Properties
 
     private let service: DeviceFormService
     private let onSaved: () -> Void
     private let onCancel: () -> Void
+    private var original: DeviceFormInput?
+
+    var title: String { mode == .create ? "Novo dispositivo" : "Editar dispositivo" }
+    var isEditing: Bool { mode != .create }
 
     // MARK: - Init
 
     init(
         service: DeviceFormService,
+        mode: DeviceFormMode = .create,
         onSaved: @escaping () -> Void = {},
         onCancel: @escaping () -> Void = {}
     ) {
+        self.mode = mode
         self.onCancel = onCancel
         self.service = service
         self.onSaved = onSaved
@@ -41,18 +50,43 @@ final class DeviceFormViewModel: ObservableObject {
         onCancel()
     }
 
+    /// No modo de edição, preenche o formulário com o dispositivo atual.
+    func load() async {
+        guard case .edit(let id) = mode, original == nil else { return }
+        isLoading = true
+        defer { isLoading = false }
+        do {
+            let loaded = try await service.load(id: id)
+            original = loaded
+            input = loaded
+        } catch DeviceFormError.failure(let message) {
+            submitError = message
+        } catch {
+            submitError = error.localizedDescription
+        }
+    }
+
     /// Valida antes de enviar; erros de campo bloqueiam o envio e só o que a API recusar vira erro geral.
     func submit() async {
-        guard !isSaving else { return }
+        guard !isSaving, !isLoading else { return }
+        if isEditing, original == nil { return }
         submitError = nil
         let found = service.validate(input)
         issues = found
         guard found.isEmpty else { return }
 
+        if input == original {
+            onSaved()
+            return
+        }
+
         isSaving = true
         defer { isSaving = false }
         do {
-            try await service.create(input)
+            switch mode {
+            case .create: try await service.create(input)
+            case .edit(let id): try await service.update(id: id, input: input)
+            }
             onSaved()
         } catch DeviceFormError.conflict(let field) {
             issues = [field: .duplicate]
