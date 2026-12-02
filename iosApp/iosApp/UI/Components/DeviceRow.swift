@@ -13,37 +13,38 @@ struct DeviceRow: View {
     let onToggleFavorite: () -> Void
 
     var body: some View {
-        HStack(spacing: AppTheme.Spacing.md) {
+        HStack(spacing: AppSpacing.md) {
             Image(systemName: model.kind.iconName)
-                .font(.title3)
+                .font(AppFont.icon)
                 .foregroundStyle(model.kind.tint)
-                .frame(width: 40, height: 40)
-                .background(model.kind.tint.opacity(0.15), in: Circle())
+                .frame(width: AppSize.deviceIcon, height: AppSize.deviceIcon)
+                .background(AppColor.primarySoft, in: Circle())
                 .accessibilityHidden(true)
 
-            VStack(alignment: .leading, spacing: AppTheme.Spacing.xs) {
+            VStack(alignment: .leading, spacing: AppSpacing.xs) {
                 Text(model.name)
-                    .font(AppTheme.Typography.title)
+                    .font(AppFont.title)
+                    .foregroundStyle(AppColor.textPrimary)
                     .lineLimit(1)
                 Text(model.subtitle)
-                    .font(AppTheme.Typography.subtitle)
-                    .foregroundStyle(.secondary)
+                    .font(AppFont.subtitle)
+                    .foregroundStyle(AppColor.textSecondary)
                     .lineLimit(1)
             }
             .accessibilityElement(children: .combine)
 
-            Spacer(minLength: AppTheme.Spacing.sm)
+            Spacer(minLength: AppSpacing.sm)
 
             Button(action: onToggleFavorite) {
                 Image(systemName: model.isFavorite ? "star.fill" : "star")
-                    .foregroundStyle(model.isFavorite ? AppTheme.Palette.favorite : .secondary)
-                    .frame(width: 44, height: 44)
+                    .foregroundStyle(model.isFavorite ? AppColor.primary : AppColor.textSecondary)
+                    .frame(width: AppSize.minTouchTarget, height: AppSize.minTouchTarget)
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .accessibilityLabel(model.isFavorite ? "Remover dos favoritos" : "Adicionar aos favoritos")
         }
-        .padding(.vertical, AppTheme.Spacing.xs)
+        .padding(.vertical, AppSpacing.xs)
     }
 }
 

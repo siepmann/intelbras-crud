@@ -23,7 +23,7 @@ struct FilterChips: View {
 
     var body: some View {
         ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: AppTheme.Spacing.sm) {
+            HStack(spacing: AppSpacing.sm) {
                 ForEach(DeviceFilterOption.allCases) { option in
                     chip(for: option)
                 }
@@ -37,12 +37,12 @@ struct FilterChips: View {
             selection = option
         } label: {
             Text(option.title)
-                .font(.subheadline.weight(.medium))
-                .padding(.horizontal, AppTheme.Spacing.lg)
-                .frame(minHeight: 44)
-                .foregroundStyle(isSelected ? Color.white : Color.primary)
+                .font(AppFont.chip)
+                .padding(.horizontal, AppSpacing.lg)
+                .frame(minHeight: AppSize.minTouchTarget)
+                .foregroundStyle(isSelected ? AppColor.background : AppColor.textPrimary)
                 .background(
-                    isSelected ? AppTheme.Palette.brand : AppTheme.Palette.fieldBackground,
+                    isSelected ? AppColor.primary : AppColor.surfaceStrong,
                     in: Capsule()
                 )
         }

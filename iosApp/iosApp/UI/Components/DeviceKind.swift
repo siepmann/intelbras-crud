@@ -14,8 +14,8 @@ enum DeviceKind: Equatable {
 
     var tint: Color {
         switch self {
-        case .alarm: return AppTheme.Palette.alarm
-        case .video: return AppTheme.Palette.video
+        case .alarm: return AppColor.primary
+        case .video: return AppColor.primary
         }
     }
 

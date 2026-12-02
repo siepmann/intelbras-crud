@@ -5,9 +5,9 @@ struct SearchBar: View {
     var placeholder: LocalizedStringKey = "Buscar dispositivos"
 
     var body: some View {
-        HStack(spacing: AppTheme.Spacing.sm) {
+        HStack(spacing: AppSpacing.sm) {
             Image(systemName: "magnifyingglass")
-                .foregroundStyle(.secondary)
+                .foregroundStyle(AppColor.textSecondary)
                 .accessibilityHidden(true)
 
             TextField(placeholder, text: $text)
@@ -20,17 +20,17 @@ struct SearchBar: View {
                     text = ""
                 } label: {
                     Image(systemName: "xmark.circle.fill")
-                        .foregroundStyle(.secondary)
-                        .frame(width: 44, height: 44)
+                        .foregroundStyle(AppColor.textSecondary)
+                        .frame(width: AppSize.minTouchTarget, height: AppSize.minTouchTarget)
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("Limpar busca")
             }
         }
-        .padding(.horizontal, AppTheme.Spacing.md)
-        .frame(minHeight: 44)
-        .background(AppTheme.Palette.fieldBackground, in: RoundedRectangle(cornerRadius: AppTheme.Radius.field))
+        .padding(.horizontal, AppSpacing.md)
+        .frame(minHeight: AppSize.minTouchTarget)
+        .background(AppColor.surfaceStrong, in: RoundedRectangle(cornerRadius: AppRadius.field))
     }
 }
 

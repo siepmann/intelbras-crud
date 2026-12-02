@@ -12,38 +12,39 @@ struct StatusView: View {
     var onRetry: (() -> Void)?
 
     var body: some View {
-        VStack(spacing: AppTheme.Spacing.lg) {
+        VStack(spacing: AppSpacing.lg) {
             switch kind {
             case .loading:
                 ProgressView()
                     .controlSize(.large)
                 Text("Carregando…")
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(AppColor.textSecondary)
             case .empty(let message):
                 icon("tray")
                 Text(message)
                     .multilineTextAlignment(.center)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(AppColor.textSecondary)
             case .error(let message):
                 icon("exclamationmark.triangle")
                 Text(message)
                     .multilineTextAlignment(.center)
+                    .foregroundStyle(AppColor.textPrimary)
                 if let onRetry {
                     Button("Tentar novamente", action: onRetry)
                         .buttonStyle(.borderedProminent)
-                        .tint(AppTheme.Palette.brand)
+                        .tint(AppColor.primary)
                 }
             }
         }
-        .padding(AppTheme.Spacing.xl)
+        .padding(AppSpacing.xl)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .accessibilityElement(children: .contain)
     }
 
     private func icon(_ name: String) -> some View {
         Image(systemName: name)
-            .font(.system(size: 44))
-            .foregroundStyle(.secondary)
+            .font(.system(size: AppSize.statusIcon))
+            .foregroundStyle(AppColor.textSecondary)
             .accessibilityHidden(true)
     }
 }
