@@ -55,4 +55,37 @@ class DeviceDaoTest {
 
             assertEquals(listOf("2"), dao.observeAll().first().map { it.id })
         }
+
+    @Test
+    fun favoriteSurvivesNewServerSync() =
+        runTest {
+            dao.replaceServerSnapshot(listOf(alarm("1", "A")))
+            dao.setFavorite("1", true)
+
+            dao.replaceServerSnapshot(listOf(alarm("1", "A renomeado")))
+
+            val device = dao.observeById("1").first()
+            assertEquals(true, device?.isFavorite)
+            assertEquals("A renomeado", device?.name)
+        }
+
+    @Test
+    fun deviceRemovedOnServerDisappearsAfterSync() =
+        runTest {
+            dao.replaceServerSnapshot(listOf(alarm("1", "A"), alarm("2", "B")))
+
+            dao.replaceServerSnapshot(listOf(alarm("2", "B")))
+
+            assertEquals(listOf("2"), dao.observeAll().first().map { it.id })
+        }
+
+    @Test
+    fun emptyServerSnapshotClearsTable() =
+        runTest {
+            dao.replaceServerSnapshot(listOf(alarm("1", "A")))
+
+            dao.replaceServerSnapshot(emptyList())
+
+            assertEquals(emptyList(), dao.observeAll().first())
+        }
 }
