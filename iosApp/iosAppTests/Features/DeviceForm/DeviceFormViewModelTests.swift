@@ -30,7 +30,10 @@ struct DeviceFormViewModelTests {
     @Test func submit_withValidInput_shouldCreateAndNotifySaved() async {
         // Given
         var saved = 0
-        let sut = DeviceFormViewModel(service: spy, onSaved: { saved += 1 })
+        var feedback: [FeedbackMessage] = []
+        let sut = DeviceFormViewModel(
+            service: spy, onFeedback: { feedback.append($0) }, onSaved: { saved += 1 }
+        )
         sut.input.name = "Central Sala"
 
         // When
@@ -39,6 +42,7 @@ struct DeviceFormViewModelTests {
         // Then
         #expect(spy.createdInputs.map(\.name) == ["Central Sala"])
         #expect(saved == 1)
+        #expect(feedback.map(\.text) == ["Dispositivo adicionado."])
         #expect(sut.isSaving == false)
     }
 
@@ -187,14 +191,18 @@ struct DeviceFormViewModelTests {
     @Test func submit_inEditModeWithoutChanges_shouldCloseWithoutUpdating() async {
         // Given
         var saved = 0
+        var feedback: [FeedbackMessage] = []
         spy.loadResult = .success(existing)
-        let sut = DeviceFormViewModel(service: spy, mode: .edit(id: "1"), onSaved: { saved += 1 })
+        let sut = DeviceFormViewModel(
+            service: spy, mode: .edit(id: "1"), onFeedback: { feedback.append($0) }, onSaved: { saved += 1 }
+        )
         await sut.load()
 
         // When
         await sut.submit()
 
         // Then
+        #expect(feedback.isEmpty)
         #expect(spy.updates.isEmpty)
         #expect(saved == 1)
     }
@@ -202,8 +210,11 @@ struct DeviceFormViewModelTests {
     @Test func submit_inEditModeWithChanges_shouldUpdateById() async {
         // Given
         var saved = 0
+        var feedback: [FeedbackMessage] = []
         spy.loadResult = .success(existing)
-        let sut = DeviceFormViewModel(service: spy, mode: .edit(id: "42"), onSaved: { saved += 1 })
+        let sut = DeviceFormViewModel(
+            service: spy, mode: .edit(id: "42"), onFeedback: { feedback.append($0) }, onSaved: { saved += 1 }
+        )
         await sut.load()
         sut.input.name = "Central Garagem"
 
@@ -212,6 +223,7 @@ struct DeviceFormViewModelTests {
 
         // Then
         #expect(spy.updates.map(\.id) == ["42"])
+        #expect(feedback.map(\.text) == ["Dispositivo atualizado."])
         #expect(spy.updates.first?.input.name == "Central Garagem")
         #expect(spy.createdInputs.isEmpty)
         #expect(saved == 1)

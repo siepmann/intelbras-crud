@@ -1,4 +1,5 @@
 import Foundation
+import SharedLogic
 import Testing
 
 @testable import IntelbrasDevices
@@ -8,6 +9,9 @@ struct DashboardViewModelTests {
 
     // MARK: - Properties
 
+    private let networkError = NSError(
+        domain: "test", code: 1, userInfo: ["KotlinException": DeviceError.Network(cause: nil)]
+    )
     private let spy = DeviceListingSpy()
     private let device = DeviceRowModel(
         id: "1", name: "Central Sala", subtitle: "AABBCCDDEEFF", kind: .alarm, isFavorite: false
@@ -53,7 +57,7 @@ struct DashboardViewModelTests {
     @Test func start_whenRefreshFailsWithoutDevices_shouldShowError() async {
         // Given
         spy.emissions = [[]]
-        spy.refreshError = NSError(domain: "test", code: 1, userInfo: [NSLocalizedDescriptionKey: "Sem conexão"])
+        spy.refreshError = networkError
         let sut = DashboardViewModel(listing: spy)
 
         // When
@@ -61,13 +65,13 @@ struct DashboardViewModelTests {
         await sut.refresh()
 
         // Then
-        #expect(sut.state == .error("Sem conexão"))
+        #expect(sut.state == .error("Sem conexão com a internet."))
     }
 
     @Test func start_whenRefreshFailsWithStoredDevices_shouldKeepContent() async {
         // Given
         spy.emissions = [[device]]
-        spy.refreshError = NSError(domain: "test", code: 1, userInfo: [NSLocalizedDescriptionKey: "Sem conexão"])
+        spy.refreshError = networkError
         let sut = DashboardViewModel(listing: spy)
 
         // When
@@ -75,7 +79,7 @@ struct DashboardViewModelTests {
         await sut.refresh()
 
         // Then
-        #expect(sut.state == .content([device], syncError: "Sem conexão"))
+        #expect(sut.state == .content([device], syncError: "Sem conexão com a internet."))
     }
 
     @Test func refresh_afterError_shouldRecover() async {
@@ -239,6 +243,21 @@ struct DashboardViewModelTests {
 
     // MARK: - Favorites
 
+    @Test func toggleFavorite_whenSaveFails_shouldReportError() async {
+        // Given
+        spy.favoriteError = networkError
+        var feedback: [FeedbackMessage] = []
+        let sut = DashboardViewModel(listing: spy, onFeedback: { feedback.append($0) })
+
+        // When
+        sut.toggleFavorite(device)
+        await sut.favoriteTask?.value
+
+        // Then
+        #expect(feedback.map(\.text) == ["Sem conexão com a internet."])
+        #expect(feedback.map(\.style) == [.error])
+    }
+
     @Test func toggleFavorite_whenNotFavorite_shouldSaveAsFavorite() async {
         // Given
         let sut = DashboardViewModel(listing: spy)
@@ -315,7 +334,8 @@ struct DashboardViewModelTests {
 
     @Test func confirmDelete_shouldDeleteByIdAndKindAndDismiss() async {
         // Given
-        let sut = DashboardViewModel(listing: spy)
+        var feedback: [FeedbackMessage] = []
+        let sut = DashboardViewModel(listing: spy, onFeedback: { feedback.append($0) })
         sut.showActions(for: device)
         sut.perform(.delete)
 
@@ -328,13 +348,15 @@ struct DashboardViewModelTests {
         #expect(spy.deleteCalls.map(\.kind) == [device.kind])
         #expect(sut.deleteTarget == nil)
         #expect(sut.isDeleting == false)
-        #expect(sut.deleteError == nil)
+        #expect(feedback.map(\.text) == ["Dispositivo removido."])
+        #expect(feedback.map(\.style) == [.success])
     }
 
     @Test func confirmDelete_whenItFails_shouldKeepDeviceAndReportError() async {
         // Given
-        spy.deleteError = NSError(domain: "net", code: 1, userInfo: [NSLocalizedDescriptionKey: "Sem conexão"])
-        let sut = DashboardViewModel(listing: spy)
+        spy.deleteError = networkError
+        var feedback: [FeedbackMessage] = []
+        let sut = DashboardViewModel(listing: spy, onFeedback: { feedback.append($0) })
         sut.showActions(for: device)
         sut.perform(.delete)
 
@@ -343,11 +365,10 @@ struct DashboardViewModelTests {
         await sut.deleteTask?.value
 
         // Then
-        #expect(sut.deleteError == "Sem conexão")
+        #expect(feedback.map(\.text) == ["Sem conexão com a internet."])
+        #expect(feedback.map(\.style) == [.error])
         #expect(sut.deleteTarget == nil)
         #expect(sut.isDeleting == false)
-        sut.dismissDeleteError()
-        #expect(sut.deleteError == nil)
     }
 
     @Test func confirmDelete_withoutTarget_shouldDoNothing() async {

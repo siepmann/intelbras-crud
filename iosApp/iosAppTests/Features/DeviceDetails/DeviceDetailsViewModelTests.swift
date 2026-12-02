@@ -68,16 +68,18 @@ struct DeviceDetailsViewModelTests {
     @Test func copyValue_shouldCopyValueAndGiveFeedback() {
         // Given
         var copied: [String] = []
-        let sut = DeviceDetailsViewModel(id: "1", service: spy, copy: { copied.append($0) })
+        var feedback: [FeedbackMessage] = []
+        let sut = DeviceDetailsViewModel(
+            id: "1", service: spy, copy: { copied.append($0) }, onFeedback: { feedback.append($0) }
+        )
 
         // When
         sut.copyValue(of: macRow)
 
         // Then
         #expect(copied == ["AA:BB:CC:DD:EE:FF"])
-        #expect(sut.feedback == "MAC Address copiado")
-        sut.dismissFeedback()
-        #expect(sut.feedback == nil)
+        #expect(feedback.map(\.text) == ["MAC Address copiado."])
+        #expect(feedback.map(\.style) == [.success])
     }
 
     // MARK: - Back
