@@ -115,8 +115,11 @@ struct DashboardContent: View {
     }
 
     private var deviceCount: String {
-        guard case .content(let rows, _) = state else { return "" }
-        return rows.count == 1 ? "1 dispositivo" : "\(rows.count) dispositivos"
+        switch state {
+        case .content(let rows, _): return rows.count == 1 ? "1 dispositivo" : "\(rows.count) dispositivos"
+        case .noResults: return "0 dispositivos"
+        case .loading, .empty, .error: return " "
+        }
     }
 
     /// O `refreshable` só funciona dentro de uma rolagem, então os estados sem lista também rolam.
