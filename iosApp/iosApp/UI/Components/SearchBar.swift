@@ -2,35 +2,47 @@ import SwiftUI
 
 struct SearchBar: View {
     @Binding var text: String
-    var placeholder: LocalizedStringKey = "Buscar dispositivos"
+    var isFocused: FocusState<Bool>.Binding?
 
     var body: some View {
-        HStack(spacing: AppSpacing.sm) {
-            Image(systemName: "magnifyingglass")
-                .foregroundStyle(AppColor.textSecondary)
+        HStack(spacing: AppSpacing.md) {
+            Image("ic_search")
+                .foregroundStyle(AppColor.textPrimary)
                 .accessibilityHidden(true)
 
-            TextField(placeholder, text: $text)
-                .textInputAutocapitalization(.never)
-                .autocorrectionDisabled()
-                .submitLabel(.search)
+            field
 
             if !text.isEmpty {
                 Button {
                     text = ""
                 } label: {
                     Image(systemName: "xmark.circle.fill")
-                        .foregroundStyle(AppColor.textSecondary)
+                        .foregroundStyle(AppColor.textPrimary)
                         .frame(width: AppSize.minTouchTarget, height: AppSize.minTouchTarget)
-                        .contentShape(Rectangle())
                 }
-                .buttonStyle(.plain)
                 .accessibilityLabel("Limpar busca")
             }
         }
-        .padding(.horizontal, AppSpacing.md)
-        .frame(minHeight: AppSize.minTouchTarget)
-        .background(AppColor.surfaceStrong, in: RoundedRectangle(cornerRadius: AppRadius.field))
+        .padding(.leading, AppSpacing.lg)
+        .padding(.trailing, text.isEmpty ? AppSpacing.lg : 0)
+        .frame(minHeight: AppSize.field)
+        .background(AppColor.surface, in: Capsule())
+        .overlay(Capsule().stroke(AppColor.surfaceStrong, lineWidth: 1))
+    }
+
+    @ViewBuilder
+    private var field: some View {
+        let textField = TextField("", text: $text, prompt: Text("Pesquisar").foregroundColor(AppColor.textSecondary))
+            .font(.app(14))
+            .foregroundStyle(AppColor.textPrimary)
+            .tint(AppColor.primary)
+            .autocorrectionDisabled()
+            .submitLabel(.search)
+        if let isFocused {
+            textField.focused(isFocused)
+        } else {
+            textField
+        }
     }
 }
 

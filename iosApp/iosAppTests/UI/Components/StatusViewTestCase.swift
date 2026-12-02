@@ -21,7 +21,7 @@ final class StatusViewTestCase: XCTestCase {
 
     func test_view_withEmpty_shouldMatchSnapshot() {
         // Given / When
-        let sut = StatusView(kind: .empty(message: "Nenhum dispositivo encontrado"))
+        let sut = StatusView(kind: .empty(message: "Nenhum dispositivo cadastrado."))
 
         // Then
         assertSnapshot(matching: sut, size: size)

@@ -1,28 +1,20 @@
-import SwiftUI
-
 /// Tipo de dispositivo na camada de UI, independente do módulo compartilhado.
 enum DeviceKind: Equatable {
     case alarm
     case video
 
+    /// Ícones do Style Guide: `icon/device-type-1` (alarme) e `icon/device-type-2` (câmera).
     var iconName: String {
         switch self {
-        case .alarm: return "bell.badge.fill"
-        case .video: return "video.fill"
-        }
-    }
-
-    var tint: Color {
-        switch self {
-        case .alarm: return AppColor.primary
-        case .video: return AppColor.primary
+        case .alarm: return "ic_alarm"
+        case .video: return "ic_camera"
         }
     }
 
     var title: String {
         switch self {
-        case .alarm: return "Central de alarme"
-        case .video: return "Dispositivo de vídeo"
+        case .alarm: return "Alarme"
+        case .video: return "Câmera"
         }
     }
 }

@@ -9,13 +9,13 @@ enum AppSpacing {
 }
 
 enum AppRadius {
-    static let card: CGFloat = 14
-    static let chip: CGFloat = 20
-    static let field: CGFloat = 12
+    static let card: CGFloat = 8
 }
 
 enum AppSize {
     static let minTouchTarget: CGFloat = 44
+    static let field: CGFloat = 48
+    static let chip: CGFloat = 36
     static let deviceIcon: CGFloat = 40
-    static let statusIcon: CGFloat = 44
+    static let icon: CGFloat = 24
 }

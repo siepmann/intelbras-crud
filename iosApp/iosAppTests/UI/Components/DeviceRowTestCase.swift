@@ -11,7 +11,7 @@ final class DeviceRowTestCase: XCTestCase {
 
     // MARK: - Snapshots
 
-    func test_view_withFavoriteAlarm_shouldMatchSnapshot() {
+    func test_view_withAlarm_shouldMatchSnapshot() {
         // Given / When
         let sut = makeSut(kind: .alarm, isFavorite: true)
 
@@ -19,7 +19,7 @@ final class DeviceRowTestCase: XCTestCase {
         assertSnapshot(matching: sut, size: size)
     }
 
-    func test_view_withNonFavoriteVideo_shouldMatchSnapshot() {
+    func test_view_withVideo_shouldMatchSnapshot() {
         // Given / When
         let sut = makeSut(kind: .video, isFavorite: false)
 
@@ -42,7 +42,8 @@ final class DeviceRowTestCase: XCTestCase {
             model: DeviceRowModel(
                 id: "1", name: name, subtitle: "AA:BB:CC:DD:EE:FF", kind: kind, isFavorite: isFavorite
             ),
-            onToggleFavorite: {}
+            onOpen: {},
+            onMore: {}
         )
         .padding(.horizontal)
     }

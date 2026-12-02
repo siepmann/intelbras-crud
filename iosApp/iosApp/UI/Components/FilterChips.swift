@@ -12,8 +12,8 @@ enum DeviceFilterOption: CaseIterable, Identifiable {
         switch self {
         case .all: return "Todos"
         case .favorites: return "Favoritos"
-        case .video: return "Vídeo"
-        case .alarm: return "Alarme"
+        case .video: return "Câmeras"
+        case .alarm: return "Alarmes"
         }
     }
 }
@@ -37,14 +37,11 @@ struct FilterChips: View {
             selection = option
         } label: {
             Text(option.title)
-                .font(AppFont.chip)
-                .padding(.horizontal, AppSpacing.lg)
-                .frame(minHeight: AppSize.minTouchTarget)
-                .foregroundStyle(isSelected ? AppColor.background : AppColor.textPrimary)
-                .background(
-                    isSelected ? AppColor.primary : AppColor.surfaceStrong,
-                    in: Capsule()
-                )
+                .font(.app(14))
+                .padding(.horizontal, 14)
+                .frame(minHeight: AppSize.chip)
+                .foregroundStyle(isSelected ? AppColor.primary : AppColor.textPrimary)
+                .background(isSelected ? AppColor.primarySoft : AppColor.surfaceStrong, in: Capsule())
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(isSelected ? .isSelected : [])

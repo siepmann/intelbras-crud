@@ -24,7 +24,17 @@ final class DashboardContentTestCase: XCTestCase {
         let sut = makeSut(state: .content([
             DeviceRowModel(id: "1", name: "Central Sala", subtitle: "AABBCCDDEEFF", kind: .alarm, isFavorite: true),
             DeviceRowModel(id: "2", name: "Câmera Garagem", subtitle: "SN-998", kind: .video, isFavorite: false)
-        ]))
+        ], syncError: nil))
+
+        // Then
+        assertSnapshot(matching: sut, size: size)
+    }
+
+    func test_view_withDevicesAndSyncError_shouldShowNoticeAndMatchSnapshot() {
+        // Given / When
+        let sut = makeSut(state: .content([
+            DeviceRowModel(id: "1", name: "Central Sala", subtitle: "AABBCCDDEEFF", kind: .alarm, isFavorite: true)
+        ], syncError: "Sem conexão."))
 
         // Then
         assertSnapshot(matching: sut, size: size)
@@ -49,6 +59,6 @@ final class DashboardContentTestCase: XCTestCase {
     // MARK: - Helpers
 
     private func makeSut(state: DashboardViewModel.State) -> some View {
-        DashboardContent(state: state, onRefresh: {}, onRetry: {})
+        DashboardContent(state: state, onRefresh: {}, onRetry: {}, onAdd: {})
     }
 }

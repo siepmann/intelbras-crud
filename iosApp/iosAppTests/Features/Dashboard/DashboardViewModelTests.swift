@@ -32,7 +32,7 @@ struct DashboardViewModelTests {
         await sut.start()
 
         // Then
-        #expect(sut.state == .content([device]))
+        #expect(sut.state == .content([device], syncError: nil))
         #expect(spy.refreshCallCount == 1)
     }
 
@@ -64,14 +64,14 @@ struct DashboardViewModelTests {
     @Test func start_whenRefreshFailsWithStoredDevices_shouldKeepContent() async {
         // Given
         spy.emissions = [[device]]
-        spy.refreshError = NSError(domain: "test", code: 1)
+        spy.refreshError = NSError(domain: "test", code: 1, userInfo: [NSLocalizedDescriptionKey: "Sem conexão"])
         let sut = DashboardViewModel(listing: spy)
 
         // When
         await sut.start()
 
         // Then
-        #expect(sut.state == .content([device]))
+        #expect(sut.state == .content([device], syncError: "Sem conexão"))
     }
 
     @Test func refresh_afterError_shouldRecover() async {

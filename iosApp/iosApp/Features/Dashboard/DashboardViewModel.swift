@@ -7,7 +7,7 @@ final class DashboardViewModel: ObservableObject {
 
     enum State: Equatable {
         case loading
-        case content([DeviceRowModel])
+        case content([DeviceRowModel], syncError: String?)
         case empty
         case error(String)
     }
@@ -18,7 +18,7 @@ final class DashboardViewModel: ObservableObject {
 
     /// O banco local manda: com dados salvos a lista aparece mesmo se a sincronização falhar.
     var state: State {
-        if let devices, !devices.isEmpty { return .content(devices) }
+        if let devices, !devices.isEmpty { return .content(devices, syncError: syncError) }
         if isSyncing { return .loading }
         if let syncError { return .error(syncError) }
         return devices == nil ? .loading : .empty

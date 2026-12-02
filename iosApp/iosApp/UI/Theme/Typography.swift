@@ -1,12 +1,22 @@
+import CoreText
 import SwiftUI
+import UIKit
 
-/// Estilos tipográficos do Style Guide (Open Sans Regular 400 e SemiBold 600).
-/// Sem o arquivo da fonte no bundle, o SwiftUI usa a fonte do sistema.
-enum AppFont {
-    static let title = Font.custom("OpenSans-SemiBold", size: 17, relativeTo: .headline)
-    static let body = Font.custom("OpenSans-Regular", size: 15, relativeTo: .body)
-    static let subtitle = Font.custom("OpenSans-Regular", size: 15, relativeTo: .subheadline)
-    static let caption = Font.custom("OpenSans-Regular", size: 12, relativeTo: .caption)
-    static let chip = Font.custom("OpenSans-SemiBold", size: 15, relativeTo: .subheadline)
-    static let icon = Font.custom("OpenSans-Regular", size: 20, relativeTo: .title3)
+enum AppFontWeight: CGFloat {
+    case regular = 400
+    case semibold = 600
+}
+
+/// O Style Guide usa só a Open Sans em dois pesos. Um arquivo de fonte variável cobre os dois,
+/// escolhidos pelo eixo `wght`; o tamanho acompanha o Dynamic Type.
+extension Font {
+    static func app(_ size: CGFloat, _ weight: AppFontWeight = .regular) -> Font {
+        let weightAxis = 0x7767_6874 // 'wght'
+        let variation = UIFontDescriptor.AttributeName(rawValue: kCTFontVariationAttribute as String)
+        let descriptor = UIFontDescriptor(fontAttributes: [
+            .family: "Open Sans",
+            variation: [weightAxis: weight.rawValue]
+        ])
+        return Font(UIFontMetrics.default.scaledFont(for: UIFont(descriptor: descriptor, size: size)))
+    }
 }
