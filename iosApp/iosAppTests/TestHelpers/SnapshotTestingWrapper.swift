@@ -31,7 +31,9 @@ extension XCTestCase {
 
         let fileUrl = URL(fileURLWithPath: "\(file)", isDirectory: false)
         let fileName = fileUrl.deletingPathExtension().lastPathComponent
-        let snapshotDirectory = fileUrl.deletingLastPathComponent().path + "/__Snapshots__/" + fileName
+        // Fica fora da pasta `iosAppTests` para não aparecer no navegador do Xcode.
+        let directory = fileUrl.deletingLastPathComponent().path
+        let snapshotDirectory = directory.replacingOccurrences(of: "/iosAppTests/", with: "/Snapshots/") + "/" + fileName
 
         withSnapshotTesting(record: snapshotRecordMode) {
             let failure = verifySnapshot(
