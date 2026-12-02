@@ -105,11 +105,13 @@ final class DashboardViewModel: ObservableObject {
     }
 
     /// Grava só no banco local; a lista se atualiza pela observação.
+    /// Favoritar leva à aba Favoritos; desfavoritar volta para Todos.
     func toggleFavorite(_ device: DeviceRowModel) {
         let (id, isFavorite) = (device.id, !device.isFavorite)
-        favoriteTask = Task { [listing, onFeedback] in
+        favoriteTask = Task { [weak self, listing, onFeedback] in
             do {
                 try await listing.setFavorite(id: id, isFavorite: isFavorite)
+                self?.select(filter: isFavorite ? .favorites : .all)
             } catch {
                 onFeedback(.error(from: error))
             }
