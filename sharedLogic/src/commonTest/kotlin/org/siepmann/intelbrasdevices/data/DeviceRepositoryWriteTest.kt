@@ -10,6 +10,7 @@ import io.ktor.http.headersOf
 import kotlinx.coroutines.test.runTest
 import org.siepmann.intelbrasdevices.data.local.DeviceEntity
 import org.siepmann.intelbrasdevices.data.local.FakeDeviceDao
+import org.siepmann.intelbrasdevices.data.local.FakePendingOperationDao
 import org.siepmann.intelbrasdevices.data.remote.ApiConfig
 import org.siepmann.intelbrasdevices.data.remote.DeviceApi
 import org.siepmann.intelbrasdevices.data.remote.createHttpClient
@@ -39,7 +40,11 @@ class DeviceRepositoryWriteTest {
                 requests += request
                 respond(body, status, headersOf(HttpHeaders.ContentType, "application/json"))
             }
-        return LocalFirstDeviceRepository(DeviceApi(createHttpClient(ApiConfig("http://localhost", "t"), engine)), dao)
+        return LocalFirstDeviceRepository(
+            DeviceApi(createHttpClient(ApiConfig("http://localhost", "t"), engine)),
+            dao,
+            PendingOperationQueue(FakePendingOperationDao()),
+        )
     }
 
     @Test

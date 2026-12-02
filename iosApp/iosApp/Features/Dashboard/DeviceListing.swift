@@ -38,7 +38,7 @@ struct SharedDeviceListing: DeviceListing {
     }
 
     func delete(id: String, kind: DeviceKind) async throws {
-        try await repository.delete(id: id, type: kind == .alarm ? .alarm : .video)
+        _ = try await repository.delete(id: id, type: kind == .alarm ? .alarm : .video)
     }
 
     private static func makeRow(from device: Device) -> DeviceRowModel {

@@ -15,10 +15,16 @@ import org.siepmann.intelbrasdevices.domain.DeviceField
 import org.siepmann.intelbrasdevices.domain.DeviceFilter
 import org.siepmann.intelbrasdevices.domain.DeviceRepository
 import org.siepmann.intelbrasdevices.domain.DeviceType
+import org.siepmann.intelbrasdevices.domain.WriteOutcome
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
 
+@OptIn(ExperimentalUuidApi::class)
 class LocalFirstDeviceRepository(
     private val api: DeviceApi,
     private val dao: DeviceDao,
+    private val queue: PendingOperationQueue,
+    private val idGenerator: () -> String = { Uuid.random().toString() },
 ) : DeviceRepository {
     override fun observeDevices(
         query: String,
@@ -43,46 +49,79 @@ class LocalFirstDeviceRepository(
                 val alarms = async { api.alarms() }
                 val videos = async { api.videos() }
                 val snapshot = alarms.await().map { it.toEntity() } + videos.await().map { it.toEntity() }
-                dao.replaceServerSnapshot(snapshot)
+                // Dispositivos removidos offline ainda existem no servidor até a fila ser enviada.
+                val removedOffline = queue.pendingDeleteIds()
+                dao.replaceServerSnapshot(snapshot.filterNot { it.id in removedOffline })
             }
         }
 
-    override suspend fun create(draft: DeviceDraft) {
-        val entity =
-            remoteWrite(draft.type) {
-                when (draft) {
-                    is DeviceDraft.Alarm -> api.createAlarm(draft.toBody()).toEntity()
-                    is DeviceDraft.Video -> api.createVideo(draft.toBody()).toEntity()
+    override suspend fun create(draft: DeviceDraft): WriteOutcome =
+        try {
+            val entity =
+                remoteWrite(draft.type) {
+                    when (draft) {
+                        is DeviceDraft.Alarm -> api.createAlarm(draft.toBody()).toEntity()
+                        is DeviceDraft.Video -> api.createVideo(draft.toBody()).toEntity()
+                    }
                 }
-            }
-        dao.upsert(entity)
-    }
+            dao.upsert(entity)
+            WriteOutcome.SYNCED
+        } catch (_: DeviceError.Network) {
+            // Cria com id local; ao sincronizar, o id do servidor o substitui. Fila primeiro: uma operação
+            // sem linha é descartável, uma linha pendente sem operação ficaria presa para sempre.
+            val id = LOCAL_ID_PREFIX + idGenerator()
+            queue.enqueueCreate(id, draft.type)
+            dao.insert(draft.toLocalEntity(id))
+            WriteOutcome.QUEUED
+        }
 
     override suspend fun update(
         id: String,
         draft: DeviceDraft,
-    ) {
-        val entity =
-            remoteWrite(draft.type) {
-                when (draft) {
-                    is DeviceDraft.Alarm -> api.updateAlarm(id, draft.toBody()).toEntity()
-                    is DeviceDraft.Video -> api.updateVideo(id, draft.toBody()).toEntity()
-                }
+    ): WriteOutcome {
+        if (!queue.hasPending(id)) {
+            try {
+                val entity =
+                    remoteWrite(draft.type) {
+                        when (draft) {
+                            is DeviceDraft.Alarm -> api.updateAlarm(id, draft.toBody()).toEntity()
+                            is DeviceDraft.Video -> api.updateVideo(id, draft.toBody()).toEntity()
+                        }
+                    }
+                dao.upsert(entity)
+                return WriteOutcome.SYNCED
+            } catch (_: DeviceError.Network) {
+                // Segue para a fila.
             }
-        dao.upsert(entity)
+        }
+        queue.enqueueUpdate(id, draft.type)
+        val local = draft.toLocalEntity(id)
+        dao.updateLocal(id, local.name, local.macAddress, local.serial, local.username, local.password)
+        return WriteOutcome.QUEUED
     }
 
     override suspend fun delete(
         id: String,
         type: DeviceType,
-    ) {
-        safeApiCall {
-            when (type) {
-                DeviceType.ALARM -> api.deleteAlarm(id)
-                DeviceType.VIDEO -> api.deleteVideo(id)
+    ): WriteOutcome {
+        // Com operação pendente o servidor ainda não conhece o estado atual: segue a ordem da fila.
+        if (!queue.hasPending(id)) {
+            try {
+                safeApiCall {
+                    when (type) {
+                        DeviceType.ALARM -> api.deleteAlarm(id)
+                        DeviceType.VIDEO -> api.deleteVideo(id)
+                    }
+                }
+                dao.delete(id)
+                return WriteOutcome.SYNCED
+            } catch (_: DeviceError.Network) {
+                // Segue para a fila.
             }
         }
+        val needsSync = queue.enqueueDelete(id, type)
         dao.delete(id)
+        return if (needsSync) WriteOutcome.QUEUED else WriteOutcome.SYNCED
     }
 
     override suspend fun setFavorite(
@@ -111,4 +150,8 @@ class LocalFirstDeviceRepository(
             entity.username,
             entity.password,
         )
+
+    private companion object {
+        const val LOCAL_ID_PREFIX = "local-"
+    }
 }

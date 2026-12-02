@@ -7,6 +7,7 @@ import org.koin.core.module.Module
 import org.koin.dsl.KoinAppDeclaration
 import org.koin.dsl.module
 import org.siepmann.intelbrasdevices.data.LocalFirstDeviceRepository
+import org.siepmann.intelbrasdevices.data.PendingOperationQueue
 import org.siepmann.intelbrasdevices.data.local.AppDatabase
 import org.siepmann.intelbrasdevices.data.remote.ApiConfig
 import org.siepmann.intelbrasdevices.data.remote.DeviceApi
@@ -22,7 +23,9 @@ fun commonModule(config: ApiConfig): Module =
         single<HttpClient> { createHttpClient(get()) }
         single { DeviceApi(get()) }
         single { get<AppDatabase>().deviceDao() }
-        single<DeviceRepository> { LocalFirstDeviceRepository(get(), get()) }
+        single { get<AppDatabase>().pendingOperationDao() }
+        single { PendingOperationQueue(get()) }
+        single<DeviceRepository> { LocalFirstDeviceRepository(get(), get(), get()) }
     }
 
 fun appModules(config: ApiConfig): List<Module> = listOf(platformModule(), commonModule(config))

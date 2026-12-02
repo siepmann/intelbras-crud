@@ -34,7 +34,7 @@ struct SharedDeviceFormService: DeviceFormService {
 
     func create(_ input: DeviceFormInput) async throws {
         do {
-            try await repository.create(draft: Self.makeDraft(from: input))
+            _ = try await repository.create(draft: Self.makeDraft(from: input))
         } catch {
             throw Self.translate(error)
         }
@@ -50,7 +50,7 @@ struct SharedDeviceFormService: DeviceFormService {
 
     func update(id: String, input: DeviceFormInput) async throws {
         do {
-            try await repository.update(id: id, draft: Self.makeDraft(from: input))
+            _ = try await repository.update(id: id, draft: Self.makeDraft(from: input))
         } catch {
             throw Self.translate(error)
         }

@@ -1,10 +1,13 @@
 package org.siepmann.intelbrasdevices.data.local
 
 import androidx.room.Dao
+import androidx.room.Insert
+import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Transaction
 import kotlinx.coroutines.flow.Flow
 import org.siepmann.intelbrasdevices.domain.DeviceType
+import org.siepmann.intelbrasdevices.domain.SyncState
 
 @Dao
 interface DeviceDao {
@@ -35,7 +38,36 @@ interface DeviceDao {
     @Query("SELECT * FROM devices WHERE id = :id")
     fun observeById(id: String): Flow<DeviceEntity?>
 
-    /** Insere ou atualiza os dados do servidor preservando `is_favorite`. */
+    @Query("SELECT * FROM devices WHERE id = :id")
+    suspend fun findById(id: String): DeviceEntity?
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insert(entity: DeviceEntity)
+
+    /** Grava uma edição feita offline e marca o dispositivo como pendente. */
+    @Query(
+        """
+        UPDATE devices SET name = :name, mac_address = :macAddress, serial = :serial,
+            username = :username, password = :password, sync_state = 'PENDING'
+        WHERE id = :id
+        """,
+    )
+    suspend fun updateLocal(
+        id: String,
+        name: String,
+        macAddress: String?,
+        serial: String?,
+        username: String?,
+        password: String,
+    )
+
+    @Query("UPDATE devices SET sync_state = :state WHERE id = :id")
+    suspend fun setSyncState(
+        id: String,
+        state: SyncState,
+    )
+
+    /** Insere ou atualiza os dados do servidor preservando `is_favorite`; linhas pendentes não são tocadas. */
     @Query(
         """
         INSERT INTO devices (id, type, name, mac_address, serial, username, password, is_favorite)
@@ -47,6 +79,7 @@ interface DeviceDao {
             serial = excluded.serial,
             username = excluded.username,
             password = excluded.password
+        WHERE devices.sync_state = 'SYNCED'
         """,
     )
     suspend fun upsertFromServer(
@@ -59,10 +92,10 @@ interface DeviceDao {
         password: String,
     )
 
-    @Query("DELETE FROM devices WHERE id NOT IN (:keepIds)")
+    @Query("DELETE FROM devices WHERE id NOT IN (:keepIds) AND sync_state = 'SYNCED'")
     suspend fun deleteAllExcept(keepIds: List<String>)
 
-    @Query("DELETE FROM devices")
+    @Query("DELETE FROM devices WHERE sync_state = 'SYNCED'")
     suspend fun deleteAll()
 
     @Query("DELETE FROM devices WHERE id = :id")

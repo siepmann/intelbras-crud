@@ -9,6 +9,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.siepmann.intelbrasdevices.data.local.DeviceEntity
 import org.siepmann.intelbrasdevices.data.local.FakeDeviceDao
+import org.siepmann.intelbrasdevices.data.local.FakePendingOperationDao
 import org.siepmann.intelbrasdevices.data.remote.ApiConfig
 import org.siepmann.intelbrasdevices.data.remote.DeviceApi
 import org.siepmann.intelbrasdevices.data.remote.createHttpClient
@@ -40,7 +41,7 @@ class LocalFirstDeviceRepositoryTest {
                 )
             }
         val api = DeviceApi(createHttpClient(ApiConfig("http://localhost", "token"), engine))
-        return LocalFirstDeviceRepository(api, dao)
+        return LocalFirstDeviceRepository(api, dao, PendingOperationQueue(FakePendingOperationDao()))
     }
 
     private val cached =
