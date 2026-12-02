@@ -1,0 +1,46 @@
+import SharedLogic
+
+/// Contrato entre o ViewModel e o módulo compartilhado; permite trocar o repositório por um spy nos testes.
+protocol DeviceListing {
+    func observeDevices() -> AsyncStream<[DeviceRowModel]>
+    func refresh() async throws
+}
+
+/// Adapta o `DeviceRepository` (Kotlin, via SKIE) para os modelos da UI.
+struct SharedDeviceListing: DeviceListing {
+    private let repository: DeviceRepository
+
+    init(repository: DeviceRepository = SharedLogicIosKt.sharedDeviceRepository()) {
+        self.repository = repository
+    }
+
+    func observeDevices() -> AsyncStream<[DeviceRowModel]> {
+        let repository = repository
+        return AsyncStream { continuation in
+            let task = Task {
+                for await devices in repository.observeDevices(query: "", filter: .all) {
+                    continuation.yield(devices.map(Self.makeRow))
+                }
+                continuation.finish()
+            }
+            continuation.onTermination = { _ in task.cancel() }
+        }
+    }
+
+    func refresh() async throws {
+        try await repository.refresh()
+    }
+
+    private static func makeRow(from device: Device) -> DeviceRowModel {
+        switch onEnum(of: device) {
+        case .alarm(let alarm):
+            return DeviceRowModel(
+                id: alarm.id, name: alarm.name, subtitle: alarm.macAddress, kind: .alarm, isFavorite: alarm.isFavorite
+            )
+        case .video(let video):
+            return DeviceRowModel(
+                id: video.id, name: video.name, subtitle: video.serial, kind: .video, isFavorite: video.isFavorite
+            )
+        }
+    }
+}

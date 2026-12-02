@@ -3,6 +3,8 @@ import SwiftUI
 
 @main
 struct IntelbrasDevicesApp: App {
+    @StateObject private var coordinator = AppCoordinator()
+
     init() {
         let configuration = AppConfiguration.fromBundle()
         #if DEBUG
@@ -19,7 +21,7 @@ struct IntelbrasDevicesApp: App {
 
     var body: some Scene {
         WindowGroup {
-            ContentView()
+            RootView(coordinator: coordinator)
         }
     }
 }
