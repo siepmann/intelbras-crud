@@ -16,7 +16,7 @@ struct DashboardView: View {
             onMore: viewModel.showActions(for:),
             onRefresh: { await viewModel.refresh() },
             onRetry: { Task { await viewModel.refresh() } },
-            onAdd: {}
+            onAdd: viewModel.add
         )
         .sheet(item: actionsTarget) { device in
             DeviceActionsSheet(device: device, onSelect: viewModel.perform(_:))

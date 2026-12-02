@@ -1,0 +1,152 @@
+import Foundation
+import Testing
+
+@testable import IntelbrasDevices
+
+@MainActor
+struct DeviceFormViewModelTests {
+
+    // MARK: - Properties
+
+    private let spy = DeviceFormServiceSpy()
+
+    // MARK: - Submit
+
+    @Test func submit_withInvalidFields_shouldShowErrorsAndNotCreate() async {
+        // Given
+        spy.validationResult = [.name: .required, .macAddress: .invalidMac]
+        let sut = DeviceFormViewModel(service: spy)
+
+        // When
+        await sut.submit()
+
+        // Then
+        #expect(spy.createdInputs.isEmpty)
+        #expect(sut.errorMessage(for: .name) == "Campo obrigatório")
+        #expect(sut.errorMessage(for: .macAddress)?.contains("MAC inválido") == true)
+        #expect(sut.errorMessage(for: .password) == nil)
+    }
+
+    @Test func submit_withValidInput_shouldCreateAndNotifySaved() async {
+        // Given
+        var saved = 0
+        let sut = DeviceFormViewModel(service: spy, onSaved: { saved += 1 })
+        sut.input.name = "Central Sala"
+
+        // When
+        await sut.submit()
+
+        // Then
+        #expect(spy.createdInputs.map(\.name) == ["Central Sala"])
+        #expect(saved == 1)
+        #expect(sut.isSaving == false)
+    }
+
+    @Test func submit_whenServerReportsConflict_shouldShowDuplicateOnFieldAndStay() async {
+        // Given
+        var saved = 0
+        spy.createError = DeviceFormError.conflict(.macAddress)
+        let sut = DeviceFormViewModel(service: spy, onSaved: { saved += 1 })
+
+        // When
+        await sut.submit()
+
+        // Then
+        #expect(sut.errorMessage(for: .macAddress) == "Já existe uma central com esse MAC")
+        #expect(saved == 0)
+        #expect(sut.isSaving == false)
+    }
+
+    @Test func submit_whenServerReportsSerialConflict_shouldShowSerialMessage() async {
+        // Given
+        spy.createError = DeviceFormError.conflict(.serial)
+        let sut = DeviceFormViewModel(service: spy)
+        sut.input.kind = .video
+
+        // When
+        await sut.submit()
+
+        // Then
+        #expect(sut.errorMessage(for: .serial) == "Já existe uma câmera com esse serial")
+    }
+
+    @Test func submit_whenNetworkFails_shouldShowGeneralErrorAndKeepInput() async {
+        // Given
+        spy.createError = DeviceFormError.failure("Sem conexão com o servidor")
+        let sut = DeviceFormViewModel(service: spy)
+        sut.input.name = "Central Sala"
+
+        // When
+        await sut.submit()
+
+        // Then
+        #expect(sut.submitError == "Sem conexão com o servidor")
+        #expect(sut.input.name == "Central Sala")
+    }
+
+    // MARK: - Editing
+
+    @Test func editingField_shouldClearOnlyItsOwnError() async {
+        // Given
+        spy.validationResult = [.name: .required, .password: .invalidPassword]
+        let sut = DeviceFormViewModel(service: spy)
+        await sut.submit()
+
+        // When
+        sut.input.name = "Central"
+
+        // Then
+        #expect(sut.errorMessage(for: .name) == nil)
+        #expect(sut.errorMessage(for: .password) == "A senha deve ter 4 ou 6 dígitos")
+    }
+
+    @Test func changingKind_shouldClearErrors() async {
+        // Given
+        spy.validationResult = [.name: .required]
+        let sut = DeviceFormViewModel(service: spy)
+        await sut.submit()
+
+        // When
+        sut.input.kind = .video
+
+        // Then
+        #expect(sut.errorMessage(for: .name) == nil)
+    }
+
+    // MARK: - Shared validation
+
+    @Test func sharedValidation_withEmptyAlarm_shouldRequireNameMacAndPassword() {
+        // Given / When
+        let issues = SharedDeviceFormService.validate(DeviceFormInput(kind: .alarm))
+
+        // Then
+        #expect(issues == [.name: .required, .macAddress: .required, .password: .required])
+    }
+
+    @Test func sharedValidation_withInvalidMacAndPassword_shouldReportBoth() {
+        // Given
+        let input = DeviceFormInput(kind: .alarm, name: "Sala", macAddress: "ZZ:11", password: "12")
+
+        // When
+        let issues = SharedDeviceFormService.validate(input)
+
+        // Then
+        #expect(issues == [.macAddress: .invalidMac, .password: .invalidPassword])
+    }
+
+    @Test func sharedValidation_withMacWithSeparators_shouldBeValid() {
+        // Given
+        let input = DeviceFormInput(kind: .alarm, name: "Sala", macAddress: "aa:bb:cc:dd:ee:ff", password: "1234")
+
+        // When / Then
+        #expect(SharedDeviceFormService.validate(input).isEmpty)
+    }
+
+    @Test func sharedValidation_withEmptyVideo_shouldRequireAllFields() {
+        // Given / When
+        let issues = SharedDeviceFormService.validate(DeviceFormInput(kind: .video))
+
+        // Then
+        #expect(issues == [.name: .required, .serial: .required, .username: .required, .password: .required])
+    }
+}

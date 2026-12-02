@@ -280,4 +280,18 @@ struct DashboardViewModelTests {
         #expect(forwarded == 0)
         #expect(sut.actionsTarget == nil)
     }
+
+    // MARK: - Add
+
+    @Test func add_shouldNotifyCoordinator() {
+        // Given
+        var added = 0
+        let sut = DashboardViewModel(listing: spy, onAdd: { added += 1 })
+
+        // When
+        sut.add()
+
+        // Then
+        #expect(added == 1)
+    }
 }

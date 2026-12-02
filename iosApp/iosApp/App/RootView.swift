@@ -6,6 +6,12 @@ struct RootView: View {
     var body: some View {
         NavigationStack(path: $coordinator.path) {
             DashboardView(viewModel: coordinator.dashboardViewModel)
+                .navigationDestination(for: AppRoute.self) { route in
+                    switch route {
+                    case .addDevice:
+                        DeviceFormScreen(viewModel: coordinator.makeDeviceFormViewModel())
+                    }
+                }
         }
         .tint(AppColor.primary)
     }
