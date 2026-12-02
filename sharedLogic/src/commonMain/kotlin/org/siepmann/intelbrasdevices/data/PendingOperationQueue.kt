@@ -8,7 +8,8 @@ import kotlin.time.Clock
 
 /**
  * Fila de escritas feitas offline. Mantém no máximo uma operação por dispositivo:
- * - editar algo já enfileirado (criação ou edição) não cria outra, pois os dados vêm da linha local;
+ * - editar algo já enfileirado (criação ou edição) não cria outra, pois os dados vêm da linha local
+ *   (se estava com falha, só volta a ser tentada);
  * - remover algo que nunca chegou ao servidor cancela tudo;
  * - remover um dispositivo com edição pendente troca a edição pela remoção.
  */
@@ -27,7 +28,12 @@ class PendingOperationQueue(
         deviceId: String,
         type: DeviceType,
     ) {
-        if (dao.findByDevice(deviceId).isEmpty()) insert(deviceId, type, OperationKind.UPDATE)
+        val existing = dao.findByDevice(deviceId)
+        when {
+            existing.isEmpty() -> insert(deviceId, type, OperationKind.UPDATE)
+            // Editar depois de uma falha é a correção do usuário: volta para a fila.
+            existing.any { it.failure != null } -> dao.resetFailure(deviceId)
+        }
     }
 
     /** Devolve `false` quando a remoção cancelou uma criação pendente e não há nada a enviar. */

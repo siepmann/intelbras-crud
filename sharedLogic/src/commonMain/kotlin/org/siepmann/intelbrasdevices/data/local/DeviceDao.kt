@@ -107,6 +107,17 @@ interface DeviceDao {
         favorite: Boolean,
     )
 
+    /** Troca a linha [oldId] pela [entity] (id do servidor, por exemplo) mantendo o favorito local. */
+    @Transaction
+    suspend fun replaceKeepingFavorite(
+        oldId: String,
+        entity: DeviceEntity,
+    ) {
+        val favorite = findById(oldId)?.isFavorite ?: false
+        delete(oldId)
+        insert(entity.copy(isFavorite = favorite))
+    }
+
     @Transaction
     suspend fun replaceServerSnapshot(devices: List<DeviceEntity>) {
         if (devices.isEmpty()) deleteAll() else deleteAllExcept(devices.map { it.id })

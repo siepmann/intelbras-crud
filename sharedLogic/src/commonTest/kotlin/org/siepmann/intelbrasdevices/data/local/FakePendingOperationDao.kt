@@ -21,6 +21,28 @@ class FakePendingOperationDao : PendingOperationDao {
     override suspend fun findByDevice(deviceId: String): List<PendingOperationEntity> =
         state.value.filter { it.deviceId == deviceId }
 
+    override suspend fun incrementAttempts(id: Long) = update(id) { it.copy(attempts = it.attempts + 1) }
+
+    override suspend fun setFailure(
+        id: Long,
+        failure: OperationFailure,
+    ) = update(id) { it.copy(failure = failure) }
+
+    override suspend fun resetFailure(deviceId: String) {
+        state.value = state.value.map { if (it.deviceId == deviceId) it.copy(failure = null, attempts = 0) else it }
+    }
+
+    override suspend fun deleteById(id: Long) {
+        state.value = state.value.filterNot { it.id == id }
+    }
+
+    private fun update(
+        id: Long,
+        change: (PendingOperationEntity) -> PendingOperationEntity,
+    ) {
+        state.value = state.value.map { if (it.id == id) change(it) else it }
+    }
+
     override suspend fun deleteByDevice(deviceId: String) {
         state.value = state.value.filterNot { it.deviceId == deviceId }
     }

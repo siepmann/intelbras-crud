@@ -97,6 +97,12 @@ fun DeviceDraft.toLocalEntity(id: String): DeviceEntity =
             )
     }
 
+fun DeviceEntity.toDraft(): DeviceDraft =
+    when (type) {
+        DeviceType.ALARM -> DeviceDraft.Alarm(name, macAddress.orEmpty(), password)
+        DeviceType.VIDEO -> DeviceDraft.Video(name, serial.orEmpty(), username.orEmpty(), password)
+    }
+
 fun DeviceDraft.Alarm.toBody() = AlarmCentralBody(name = name, macAddress = macAddress, password = password)
 
 fun DeviceDraft.Video.toBody() = VideoDeviceBody(name = name, serial = serial, username = username, password = password)

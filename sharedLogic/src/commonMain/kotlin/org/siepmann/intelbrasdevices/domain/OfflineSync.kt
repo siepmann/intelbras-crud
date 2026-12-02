@@ -1,0 +1,21 @@
+package org.siepmann.intelbrasdevices.domain
+
+/** Resultado de uma rodada de envio: operações concluídas e operações que passaram a falha visível. */
+data class SyncReport(
+    val synced: Int,
+    val failed: Int,
+)
+
+/** Envia ao servidor as escritas feitas offline. */
+interface OfflineSync {
+    /** Passa a enviar a fila sempre que a conexão volta (e logo ao iniciar, se já houver rede). Idempotente. */
+    fun start()
+
+    suspend fun syncNow(): SyncReport
+
+    /** Devolve uma operação com falha à fila e tenta enviá-la. */
+    suspend fun retry(deviceId: String)
+
+    /** Abandona as alterações locais não enviadas; o dispositivo volta ao que o servidor tem. */
+    suspend fun discard(deviceId: String)
+}

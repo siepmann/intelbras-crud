@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 1,
-    "identityHash": "2efdd882ff524dd2f91cb82505088109",
+    "identityHash": "e860ac111e12ab68f6739fbd36f30e1b",
     "entities": [
       {
         "tableName": "devices",
@@ -70,7 +70,7 @@
       },
       {
         "tableName": "pending_operations",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `device_id` TEXT NOT NULL, `device_type` TEXT NOT NULL, `kind` TEXT NOT NULL, `attempts` INTEGER NOT NULL, `created_at` INTEGER NOT NULL)",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `device_id` TEXT NOT NULL, `device_type` TEXT NOT NULL, `kind` TEXT NOT NULL, `attempts` INTEGER NOT NULL, `failure` TEXT, `created_at` INTEGER NOT NULL)",
         "fields": [
           {
             "fieldPath": "id",
@@ -103,6 +103,11 @@
             "notNull": true
           },
           {
+            "fieldPath": "failure",
+            "columnName": "failure",
+            "affinity": "TEXT"
+          },
+          {
             "fieldPath": "createdAt",
             "columnName": "created_at",
             "affinity": "INTEGER",
@@ -119,7 +124,7 @@
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '2efdd882ff524dd2f91cb82505088109')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'e860ac111e12ab68f6739fbd36f30e1b')"
     ]
   }
 }
