@@ -1,0 +1,26 @@
+config:
+  validation: true
+
+naming:
+  FunctionNaming:
+    ignoreAnnotated:
+      - Composable
+
+style:
+  MagicNumber:
+    ignoreAnnotated:
+      - Composable
+  MaxLineLength:
+    maxLineLength: 120
+  UnusedPrivateProperty:
+    active: true
+
+complexity:
+  LongMethod:
+    allowedLines: 60
+    ignoreAnnotated:
+      - Composable
+  LongParameterList:
+    allowedFunctionParameters: 8
+    allowedConstructorParameters: 10
+    ignoreDefaultParameters: true

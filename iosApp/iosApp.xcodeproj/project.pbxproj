@@ -87,6 +87,7 @@
 			buildRules = (
 			);
 			dependencies = (
+				4C1A00032B7E000100A1B2C3 /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
 				78155F0DC2A25B849F754829 /* iosApp */,
@@ -122,6 +123,9 @@
 			);
 			mainGroup = A6675132233264055E806E18;
 			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				4C1A00022B7E000100A1B2C3 /* XCRemoteSwiftPackageReference "SwiftLint" */,
+			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = EF6C7898014B5B2A15F229EE /* Products */;
 			projectDirPath = "";
@@ -173,6 +177,13 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		4C1A00032B7E000100A1B2C3 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			productRef = 4C1A00012B7E000100A1B2C3 /* plugin:SwiftLintBuildToolPlugin */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		5C2E593A772009FC34342801 /* Release */ = {
@@ -376,6 +387,25 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		4C1A00022B7E000100A1B2C3 /* XCRemoteSwiftPackageReference "SwiftLint" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/realm/SwiftLint";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 0.65.1;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		4C1A00012B7E000100A1B2C3 /* plugin:SwiftLintBuildToolPlugin */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 4C1A00022B7E000100A1B2C3 /* XCRemoteSwiftPackageReference "SwiftLint" */;
+			productName = "plugin:SwiftLintBuildToolPlugin";
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = A6F87212F8ADE1EBC95F9FDB /* Project object */;
 }

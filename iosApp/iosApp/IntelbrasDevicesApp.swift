@@ -1,7 +1,7 @@
 import SwiftUI
 
 @main
-struct iOSApp: App {
+struct IntelbrasDevicesApp: App {
     var body: some Scene {
         WindowGroup {
             ContentView()
