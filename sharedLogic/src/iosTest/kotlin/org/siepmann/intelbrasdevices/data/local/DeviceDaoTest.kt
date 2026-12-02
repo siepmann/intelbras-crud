@@ -88,4 +88,66 @@ class DeviceDaoTest {
 
             assertEquals(emptyList(), dao.observeAll().first())
         }
+
+    private suspend fun seedForFilters() {
+        dao.replaceServerSnapshot(
+            listOf(
+                alarm("1", "Central Sala"),
+                DeviceEntity("2", DeviceType.VIDEO, "Camera Garagem", serial = "SN-998", password = "pw"),
+                DeviceEntity("3", DeviceType.VIDEO, "Camera Sala", serial = "SN-111", password = "pw"),
+            ),
+        )
+        dao.setFavorite("3", true)
+    }
+
+    private suspend fun filtered(
+        query: String = "",
+        type: DeviceType? = null,
+        onlyFavorites: Boolean = false,
+    ) = dao.observeFiltered(query, type, onlyFavorites).first().map { it.id }
+
+    @Test
+    fun emptyQueryWithoutFiltersReturnsEverything() =
+        runTest {
+            seedForFilters()
+
+            assertEquals(listOf("2", "3", "1"), filtered())
+        }
+
+    @Test
+    fun queryMatchesNameMacAndSerialIgnoringCase() =
+        runTest {
+            seedForFilters()
+
+            assertEquals(listOf("3", "1"), filtered(query = "sala"))
+            assertEquals(listOf("1"), filtered(query = "aa:bb"))
+            assertEquals(listOf("2"), filtered(query = "sn-998"))
+        }
+
+    @Test
+    fun typeFilterRestrictsResults() =
+        runTest {
+            seedForFilters()
+
+            assertEquals(listOf("1"), filtered(type = DeviceType.ALARM))
+            assertEquals(listOf("2", "3"), filtered(type = DeviceType.VIDEO))
+        }
+
+    @Test
+    fun favoritesFilterRestrictsResults() =
+        runTest {
+            seedForFilters()
+
+            assertEquals(listOf("3"), filtered(onlyFavorites = true))
+        }
+
+    @Test
+    fun queryTypeAndFavoritesCombine() =
+        runTest {
+            seedForFilters()
+
+            assertEquals(listOf("3"), filtered("sala", DeviceType.VIDEO, onlyFavorites = true))
+            assertEquals(emptyList(), filtered("garagem", DeviceType.VIDEO, onlyFavorites = true))
+            assertEquals(emptyList(), filtered("sala", DeviceType.ALARM, onlyFavorites = true))
+        }
 }
