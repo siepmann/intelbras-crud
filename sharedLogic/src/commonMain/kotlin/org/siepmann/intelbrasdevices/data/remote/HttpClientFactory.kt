@@ -28,6 +28,7 @@ fun createHttpClient(
     engine: HttpClientEngine? = null,
 ): HttpClient {
     val setup: HttpClientConfig<*>.() -> Unit = {
+        expectSuccess = true
         install(ContentNegotiation) { json(ApiJson) }
         install(HttpTimeout) {
             connectTimeoutMillis = 10_000
