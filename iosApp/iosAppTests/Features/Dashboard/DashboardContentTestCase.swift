@@ -89,6 +89,7 @@ final class DashboardContentTestCase: XCTestCase {
             state: state,
             searchText: .constant(searchText),
             filter: .constant(filter),
+            onMore: { _ in },
             onRefresh: {},
             onRetry: {},
             onAdd: {}

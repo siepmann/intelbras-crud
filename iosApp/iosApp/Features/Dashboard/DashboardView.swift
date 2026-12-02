@@ -3,15 +3,24 @@ import SwiftUI
 struct DashboardView: View {
     @ObservedObject var viewModel: DashboardViewModel
 
+    private var actionsTarget: Binding<DeviceRowModel?> {
+        Binding(get: { viewModel.actionsTarget }, set: { if $0 == nil { viewModel.dismissActions() } })
+    }
+
     var body: some View {
         DashboardContent(
             state: viewModel.state,
             searchText: Binding(get: { viewModel.searchText }, set: viewModel.updateSearchText),
             filter: Binding(get: { viewModel.criteria.filter }, set: viewModel.select(filter:)),
+            onMore: viewModel.showActions(for:),
             onRefresh: { await viewModel.refresh() },
             onRetry: { Task { await viewModel.refresh() } },
             onAdd: {}
         )
+        .sheet(item: actionsTarget) { device in
+            DeviceActionsSheet(device: device, onSelect: viewModel.perform(_:))
+                .presentationDetents([.height(320)])
+        }
         .toolbar(.hidden, for: .navigationBar)
         .task(id: viewModel.criteria) { await viewModel.observe() }
         .task { await viewModel.refresh() }
@@ -23,6 +32,7 @@ struct DashboardContent: View {
     let state: DashboardViewModel.State
     @Binding var searchText: String
     @Binding var filter: DeviceFilterOption
+    let onMore: (DeviceRowModel) -> Void
     let onRefresh: () async -> Void
     let onRetry: () -> Void
     let onAdd: () -> Void
@@ -66,7 +76,7 @@ struct DashboardContent: View {
                             .font(.app(14))
                             .foregroundStyle(AppColor.error)
                     }
-                    DeviceListCard(devices: rows, onOpen: { _ in }, onMore: { _ in })
+                    DeviceListCard(devices: rows, onOpen: { _ in }, onMore: onMore)
                 }
                 .padding(.vertical, AppSpacing.lg)
             }
@@ -127,6 +137,7 @@ struct DashboardContent: View {
         ], syncError: nil),
         searchText: .constant(""),
         filter: .constant(.all),
+        onMore: { _ in },
         onRefresh: {},
         onRetry: {},
         onAdd: {}

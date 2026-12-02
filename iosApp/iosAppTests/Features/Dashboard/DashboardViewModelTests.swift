@@ -193,4 +193,47 @@ struct DashboardViewModelTests {
         // Then
         #expect(sut.state == .noResults)
     }
+
+    // MARK: - Actions sheet
+
+    @Test func showActions_shouldExposeTargetAndDismissClearsIt() {
+        // Given
+        let sut = DashboardViewModel(listing: spy)
+
+        // When
+        sut.showActions(for: device)
+
+        // Then
+        #expect(sut.actionsTarget == device)
+        sut.dismissActions()
+        #expect(sut.actionsTarget == nil)
+    }
+
+    @Test func perform_shouldCloseSheetAndForwardActionWithDevice() {
+        // Given
+        var received: [(DeviceAction, DeviceRowModel)] = []
+        let sut = DashboardViewModel(listing: spy, onAction: { received.append(($0, $1)) })
+        sut.showActions(for: device)
+
+        // When
+        sut.perform(.delete)
+
+        // Then
+        #expect(sut.actionsTarget == nil)
+        #expect(received.count == 1)
+        #expect(received.first?.0 == .delete)
+        #expect(received.first?.1 == device)
+    }
+
+    @Test func perform_withoutTarget_shouldDoNothing() {
+        // Given
+        var count = 0
+        let sut = DashboardViewModel(listing: spy, onAction: { _, _ in count += 1 })
+
+        // When
+        sut.perform(.edit)
+
+        // Then
+        #expect(count == 0)
+    }
 }

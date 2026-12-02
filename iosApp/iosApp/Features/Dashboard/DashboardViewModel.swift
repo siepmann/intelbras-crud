@@ -23,6 +23,7 @@ final class DashboardViewModel: ObservableObject {
 
     @Published private(set) var searchText = ""
     @Published private(set) var criteria = Criteria()
+    @Published private(set) var actionsTarget: DeviceRowModel?
     @Published private var devices: [DeviceRowModel]?
     @Published private var isSyncing = true
     @Published private var syncError: String?
@@ -42,14 +43,17 @@ final class DashboardViewModel: ObservableObject {
     private let listing: DeviceListing
     private let debounce: Duration
     private let sleep: (Duration) async throws -> Void
+    private let onAction: (DeviceAction, DeviceRowModel) -> Void
 
     // MARK: - Init
 
     init(
         listing: DeviceListing,
         debounce: Duration = .milliseconds(300),
-        sleep: @escaping (Duration) async throws -> Void = { try await Task.sleep(for: $0) }
+        sleep: @escaping (Duration) async throws -> Void = { try await Task.sleep(for: $0) },
+        onAction: @escaping (DeviceAction, DeviceRowModel) -> Void = { _, _ in }
     ) {
+        self.onAction = onAction
         self.listing = listing
         self.debounce = debounce
         self.sleep = sleep
@@ -88,5 +92,20 @@ final class DashboardViewModel: ObservableObject {
 
     func select(filter: DeviceFilterOption) {
         criteria.filter = filter
+    }
+
+    func showActions(for device: DeviceRowModel) {
+        actionsTarget = device
+    }
+
+    func dismissActions() {
+        actionsTarget = nil
+    }
+
+    /// Fecha o menu e entrega a ação ao dono da navegação.
+    func perform(_ action: DeviceAction) {
+        guard let device = actionsTarget else { return }
+        actionsTarget = nil
+        onAction(action, device)
     }
 }
