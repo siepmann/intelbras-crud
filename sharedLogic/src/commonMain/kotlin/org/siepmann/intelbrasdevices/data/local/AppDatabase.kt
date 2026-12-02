@@ -1,6 +1,5 @@
 package org.siepmann.intelbrasdevices.data.local
 
-import androidx.room.AutoMigration
 import androidx.room.ConstructedBy
 import androidx.room.Database
 import androidx.room.RoomDatabase
@@ -11,8 +10,7 @@ const val DATABASE_FILE_NAME = "devices.db"
 
 @Database(
     entities = [DeviceEntity::class, PendingOperationEntity::class],
-    version = 2,
-    autoMigrations = [AutoMigration(from = 1, to = 2)],
+    version = 1,
 )
 @ConstructedBy(AppDatabaseConstructor::class)
 abstract class AppDatabase : RoomDatabase() {
