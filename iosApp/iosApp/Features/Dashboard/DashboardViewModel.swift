@@ -24,6 +24,9 @@ final class DashboardViewModel: ObservableObject {
     @Published private(set) var searchText = ""
     @Published private(set) var criteria = Criteria()
     @Published private(set) var actionsTarget: DeviceRowModel?
+    @Published private(set) var deleteTarget: DeviceRowModel?
+    @Published private(set) var isDeleting = false
+    @Published private(set) var deleteError: String?
     @Published private var devices: [DeviceRowModel]?
     @Published private var isSyncing = true
     @Published private var syncError: String?
@@ -41,6 +44,7 @@ final class DashboardViewModel: ObservableObject {
 
     private(set) var debounceTask: Task<Void, Never>?
     private(set) var favoriteTask: Task<Void, Never>?
+    private(set) var deleteTask: Task<Void, Never>?
     private let listing: DeviceListing
     private let debounce: Duration
     private let sleep: (Duration) async throws -> Void
@@ -120,10 +124,34 @@ final class DashboardViewModel: ObservableObject {
     func perform(_ action: DeviceAction) {
         guard let device = actionsTarget else { return }
         actionsTarget = nil
-        if action == .toggleFavorite {
-            toggleFavorite(device)
-        } else {
-            onAction(action, device)
+        switch action {
+        case .toggleFavorite: toggleFavorite(device)
+        case .delete: deleteTarget = device
+        case .info, .edit: onAction(action, device)
         }
+    }
+
+    func cancelDelete() {
+        guard !isDeleting else { return }
+        deleteTarget = nil
+    }
+
+    /// Remove no servidor e no banco; a lista se atualiza pela observação. Em erro, o dispositivo permanece.
+    func confirmDelete() {
+        guard let device = deleteTarget, !isDeleting else { return }
+        isDeleting = true
+        deleteTask = Task { [listing] in
+            do {
+                try await listing.delete(id: device.id, kind: device.kind)
+            } catch {
+                deleteError = error.localizedDescription
+            }
+            deleteTarget = nil
+            isDeleting = false
+        }
+    }
+
+    func dismissDeleteError() {
+        deleteError = nil
     }
 }

@@ -5,6 +5,8 @@ final class DeviceListingSpy: DeviceListing {
     var emissionsForCriteria: ((String, DeviceFilterOption) -> [[DeviceRowModel]])?
     var refreshError: Error?
     private(set) var observedCriteria: [DashboardViewModel.Criteria] = []
+    var deleteError: Error?
+    private(set) var deleteCalls: [(id: String, kind: DeviceKind)] = []
     private(set) var refreshCallCount = 0
     private(set) var favoriteCalls: [(id: String, isFavorite: Bool)] = []
 
@@ -19,6 +21,11 @@ final class DeviceListingSpy: DeviceListing {
 
     func setFavorite(id: String, isFavorite: Bool) async throws {
         favoriteCalls.append((id, isFavorite))
+    }
+
+    func delete(id: String, kind: DeviceKind) async throws {
+        deleteCalls.append((id, kind))
+        if let deleteError { throw deleteError }
     }
 
     func refresh() async throws {

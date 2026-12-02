@@ -5,6 +5,7 @@ protocol DeviceListing {
     func observeDevices(query: String, filter: DeviceFilterOption) -> AsyncStream<[DeviceRowModel]>
     func refresh() async throws
     func setFavorite(id: String, isFavorite: Bool) async throws
+    func delete(id: String, kind: DeviceKind) async throws
 }
 
 /// Adapta o `DeviceRepository` (Kotlin, via SKIE) para os modelos da UI.
@@ -34,6 +35,10 @@ struct SharedDeviceListing: DeviceListing {
 
     func setFavorite(id: String, isFavorite: Bool) async throws {
         try await repository.setFavorite(id: id, favorite: isFavorite)
+    }
+
+    func delete(id: String, kind: DeviceKind) async throws {
+        try await repository.delete(id: id, type: kind == .alarm ? .alarm : .video)
     }
 
     private static func makeRow(from device: Device) -> DeviceRowModel {

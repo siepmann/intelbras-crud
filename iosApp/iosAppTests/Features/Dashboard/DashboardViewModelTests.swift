@@ -216,12 +216,12 @@ struct DashboardViewModelTests {
         sut.showActions(for: device)
 
         // When
-        sut.perform(.delete)
+        sut.perform(.edit)
 
         // Then
         #expect(sut.actionsTarget == nil)
         #expect(received.count == 1)
-        #expect(received.first?.0 == .delete)
+        #expect(received.first?.0 == .edit)
         #expect(received.first?.1 == device)
     }
 
@@ -279,6 +279,87 @@ struct DashboardViewModelTests {
         #expect(spy.favoriteCalls.map(\.id) == ["1"])
         #expect(forwarded == 0)
         #expect(sut.actionsTarget == nil)
+    }
+
+    // MARK: - Delete
+
+    @Test func perform_delete_shouldAskConfirmationWithoutDeletingOrForwarding() {
+        // Given
+        var forwarded = 0
+        let sut = DashboardViewModel(listing: spy, onAction: { _, _ in forwarded += 1 })
+        sut.showActions(for: device)
+
+        // When
+        sut.perform(.delete)
+
+        // Then
+        #expect(sut.deleteTarget == device)
+        #expect(sut.actionsTarget == nil)
+        #expect(spy.deleteCalls.isEmpty)
+        #expect(forwarded == 0)
+    }
+
+    @Test func cancelDelete_shouldDismissDialogWithoutDeleting() {
+        // Given
+        let sut = DashboardViewModel(listing: spy)
+        sut.showActions(for: device)
+        sut.perform(.delete)
+
+        // When
+        sut.cancelDelete()
+
+        // Then
+        #expect(sut.deleteTarget == nil)
+        #expect(spy.deleteCalls.isEmpty)
+    }
+
+    @Test func confirmDelete_shouldDeleteByIdAndKindAndDismiss() async {
+        // Given
+        let sut = DashboardViewModel(listing: spy)
+        sut.showActions(for: device)
+        sut.perform(.delete)
+
+        // When
+        sut.confirmDelete()
+        await sut.deleteTask?.value
+
+        // Then
+        #expect(spy.deleteCalls.map(\.id) == ["1"])
+        #expect(spy.deleteCalls.map(\.kind) == [device.kind])
+        #expect(sut.deleteTarget == nil)
+        #expect(sut.isDeleting == false)
+        #expect(sut.deleteError == nil)
+    }
+
+    @Test func confirmDelete_whenItFails_shouldKeepDeviceAndReportError() async {
+        // Given
+        spy.deleteError = NSError(domain: "net", code: 1, userInfo: [NSLocalizedDescriptionKey: "Sem conexão"])
+        let sut = DashboardViewModel(listing: spy)
+        sut.showActions(for: device)
+        sut.perform(.delete)
+
+        // When
+        sut.confirmDelete()
+        await sut.deleteTask?.value
+
+        // Then
+        #expect(sut.deleteError == "Sem conexão")
+        #expect(sut.deleteTarget == nil)
+        #expect(sut.isDeleting == false)
+        sut.dismissDeleteError()
+        #expect(sut.deleteError == nil)
+    }
+
+    @Test func confirmDelete_withoutTarget_shouldDoNothing() async {
+        // Given
+        let sut = DashboardViewModel(listing: spy)
+
+        // When
+        sut.confirmDelete()
+        await sut.deleteTask?.value
+
+        // Then
+        #expect(spy.deleteCalls.isEmpty)
     }
 
     // MARK: - Add

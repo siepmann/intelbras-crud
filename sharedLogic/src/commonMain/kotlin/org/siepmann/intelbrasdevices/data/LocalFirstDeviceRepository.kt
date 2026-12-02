@@ -76,11 +76,15 @@ class LocalFirstDeviceRepository(
         id: String,
         type: DeviceType,
     ) {
-        safeApiCall {
-            when (type) {
-                DeviceType.ALARM -> api.deleteAlarm(id)
-                DeviceType.VIDEO -> api.deleteVideo(id)
+        try {
+            safeApiCall {
+                when (type) {
+                    DeviceType.ALARM -> api.deleteAlarm(id)
+                    DeviceType.VIDEO -> api.deleteVideo(id)
+                }
             }
+        } catch (_: DeviceError.NotFound) {
+            // Já removido no servidor: só falta limpar o banco local.
         }
         dao.delete(id)
     }
