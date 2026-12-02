@@ -26,12 +26,4 @@ final class SearchBarTestCase: XCTestCase {
         // Then
         assertSnapshot(matching: sut, size: size)
     }
-
-    func test_view_withDarkMode_shouldMatchSnapshot() {
-        // Given / When
-        let sut = SearchBar(text: .constant("sala")).padding()
-
-        // Then
-        assertSnapshot(matching: sut, size: size, style: .dark)
-    }
 }

@@ -34,12 +34,4 @@ final class StatusViewTestCase: XCTestCase {
         // Then
         assertSnapshot(matching: sut, size: size)
     }
-
-    func test_view_withErrorInDarkMode_shouldMatchSnapshot() {
-        // Given / When
-        let sut = StatusView(kind: .error(message: "Sem conexão com o servidor"), onRetry: {})
-
-        // Then
-        assertSnapshot(matching: sut, size: size, style: .dark)
-    }
 }

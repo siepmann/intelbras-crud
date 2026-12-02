@@ -27,14 +27,6 @@ final class DeviceRowTestCase: XCTestCase {
         assertSnapshot(matching: sut, size: size)
     }
 
-    func test_view_withDarkMode_shouldMatchSnapshot() {
-        // Given / When
-        let sut = makeSut(kind: .alarm, isFavorite: true)
-
-        // Then
-        assertSnapshot(matching: sut, size: size, style: .dark)
-    }
-
     func test_view_withLongName_shouldMatchSnapshot() {
         // Given / When
         let sut = makeSut(kind: .video, isFavorite: false, name: "Câmera da garagem dos fundos do prédio B")

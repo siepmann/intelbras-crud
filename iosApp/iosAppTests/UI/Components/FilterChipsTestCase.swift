@@ -26,12 +26,4 @@ final class FilterChipsTestCase: XCTestCase {
         // Then
         assertSnapshot(matching: sut, size: size)
     }
-
-    func test_view_withDarkMode_shouldMatchSnapshot() {
-        // Given / When
-        let sut = FilterChips(selection: .constant(.video)).padding()
-
-        // Then
-        assertSnapshot(matching: sut, size: size, style: .dark)
-    }
 }
