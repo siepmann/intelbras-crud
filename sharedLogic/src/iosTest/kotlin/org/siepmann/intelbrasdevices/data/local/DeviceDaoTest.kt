@@ -1,0 +1,58 @@
+package org.siepmann.intelbrasdevices.data.local
+
+import androidx.room.Room
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.test.runTest
+import org.siepmann.intelbrasdevices.domain.DeviceType
+import kotlin.test.AfterTest
+import kotlin.test.BeforeTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNull
+
+class DeviceDaoTest {
+    private lateinit var db: AppDatabase
+    private lateinit var dao: DeviceDao
+
+    @BeforeTest
+    fun setUp() {
+        db = Room.inMemoryDatabaseBuilder<AppDatabase>().buildAppDatabase()
+        dao = db.deviceDao()
+    }
+
+    @AfterTest
+    fun tearDown() = db.close()
+
+    private fun alarm(
+        id: String,
+        name: String,
+    ) = DeviceEntity(id = id, type = DeviceType.ALARM, name = name, macAddress = "AA:BB", password = "1234")
+
+    @Test
+    fun insertedDevicesAreObservedSortedByName() =
+        runTest {
+            dao.upsertFromServer("2", DeviceType.ALARM, "beta", "AA:BB", null, null, "1234")
+            dao.upsertFromServer("1", DeviceType.VIDEO, "Alfa", null, "SN1", "admin", "pw")
+
+            val devices = dao.observeAll().first()
+
+            assertEquals(listOf("1", "2"), devices.map { it.id })
+            assertEquals(DeviceType.VIDEO, devices.first().type)
+        }
+
+    @Test
+    fun observeByIdEmitsNullForUnknownId() =
+        runTest {
+            assertNull(dao.observeById("nope").first())
+        }
+
+    @Test
+    fun deleteRemovesOnlyTheTargetDevice() =
+        runTest {
+            dao.replaceServerSnapshot(listOf(alarm("1", "A"), alarm("2", "B")))
+
+            dao.delete("1")
+
+            assertEquals(listOf("2"), dao.observeAll().first().map { it.id })
+        }
+}
