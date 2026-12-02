@@ -7,10 +7,6 @@ struct DashboardView: View {
         Binding(get: { viewModel.actionsTarget }, set: { if $0 == nil { viewModel.dismissActions() } })
     }
 
-    private var deleteErrorShown: Binding<Bool> {
-        Binding(get: { viewModel.deleteError != nil }, set: { if !$0 { viewModel.dismissDeleteError() } })
-    }
-
     var body: some View {
         DashboardContent(
             state: viewModel.state,
@@ -37,9 +33,6 @@ struct DashboardView: View {
                 )
             }
         }
-        .alert("Não foi possível remover", isPresented: deleteErrorShown, presenting: viewModel.deleteError) { _ in
-            Button("OK", role: .cancel) {}
-        } message: { Text($0) }
         .toolbar(.hidden, for: .navigationBar)
         .task(id: viewModel.criteria) { await viewModel.observe() }
         .task { await viewModel.refresh() }

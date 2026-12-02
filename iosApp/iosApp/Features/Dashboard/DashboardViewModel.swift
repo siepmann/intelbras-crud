@@ -26,7 +26,6 @@ final class DashboardViewModel: ObservableObject {
     @Published private(set) var actionsTarget: DeviceRowModel?
     @Published private(set) var deleteTarget: DeviceRowModel?
     @Published private(set) var isDeleting = false
-    @Published private(set) var deleteError: String?
     @Published private var devices: [DeviceRowModel]?
     @Published private var isSyncing = true
     @Published private var syncError: String?
@@ -48,6 +47,7 @@ final class DashboardViewModel: ObservableObject {
     private let listing: DeviceListing
     private let debounce: Duration
     private let sleep: (Duration) async throws -> Void
+    private let onFeedback: (FeedbackMessage) -> Void
     private let onAction: (DeviceAction, DeviceRowModel) -> Void
     private let onAdd: () -> Void
 
@@ -57,10 +57,12 @@ final class DashboardViewModel: ObservableObject {
         listing: DeviceListing,
         debounce: Duration = .milliseconds(300),
         sleep: @escaping (Duration) async throws -> Void = { try await Task.sleep(for: $0) },
+        onFeedback: @escaping (FeedbackMessage) -> Void = { _ in },
         onAction: @escaping (DeviceAction, DeviceRowModel) -> Void = { _, _ in },
         onAdd: @escaping () -> Void = {}
     ) {
         self.onAdd = onAdd
+        self.onFeedback = onFeedback
         self.onAction = onAction
         self.listing = listing
         self.debounce = debounce
@@ -82,7 +84,7 @@ final class DashboardViewModel: ObservableObject {
         do {
             try await listing.refresh()
         } catch {
-            if !Task.isCancelled { syncError = error.localizedDescription }
+            if !Task.isCancelled { syncError = UserMessage.text(for: error) }
         }
         isSyncing = false
     }
@@ -105,7 +107,13 @@ final class DashboardViewModel: ObservableObject {
     /// Grava só no banco local; a lista se atualiza pela observação.
     func toggleFavorite(_ device: DeviceRowModel) {
         let (id, isFavorite) = (device.id, !device.isFavorite)
-        favoriteTask = Task { [listing] in try? await listing.setFavorite(id: id, isFavorite: isFavorite) }
+        favoriteTask = Task { [listing, onFeedback] in
+            do {
+                try await listing.setFavorite(id: id, isFavorite: isFavorite)
+            } catch {
+                onFeedback(.error(from: error))
+            }
+        }
     }
 
     func add() {
@@ -140,18 +148,15 @@ final class DashboardViewModel: ObservableObject {
     func confirmDelete() {
         guard let device = deleteTarget, !isDeleting else { return }
         isDeleting = true
-        deleteTask = Task { [listing] in
+        deleteTask = Task { [listing, onFeedback] in
             do {
                 try await listing.delete(id: device.id, kind: device.kind)
+                onFeedback(.success("Dispositivo removido."))
             } catch {
-                deleteError = error.localizedDescription
+                onFeedback(.error(from: error))
             }
             deleteTarget = nil
             isDeleting = false
         }
-    }
-
-    func dismissDeleteError() {
-        deleteError = nil
     }
 }

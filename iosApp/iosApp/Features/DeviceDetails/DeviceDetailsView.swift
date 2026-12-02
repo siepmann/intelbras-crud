@@ -11,14 +11,8 @@ struct DeviceDetailsView: View {
         .foregroundStyle(AppColor.textPrimary)
         .padding(.horizontal, AppSpacing.lg)
         .background(AppColor.background.ignoresSafeArea())
-        .overlay(alignment: .bottom) { feedbackBanner }
         .toolbar(.hidden, for: .navigationBar)
         .task { await viewModel.observe() }
-        .task(id: viewModel.feedback) {
-            guard viewModel.feedback != nil else { return }
-            try? await Task.sleep(for: .seconds(2))
-            viewModel.dismissFeedback()
-        }
     }
 
     private var header: some View {
@@ -90,20 +84,6 @@ struct DeviceDetailsView: View {
                 }
             }
             .padding(AppSpacing.lg)
-        }
-    }
-
-    @ViewBuilder
-    private var feedbackBanner: some View {
-        if let message = viewModel.feedback {
-            Text(message)
-                .font(.app(14, .semibold))
-                .foregroundStyle(.white)
-                .padding(.horizontal, AppSpacing.lg)
-                .padding(.vertical, AppSpacing.md)
-                .background(AppColor.surfaceDark, in: Capsule())
-                .padding(.bottom, AppSpacing.xl)
-                .transition(.move(edge: .bottom).combined(with: .opacity))
         }
     }
 }

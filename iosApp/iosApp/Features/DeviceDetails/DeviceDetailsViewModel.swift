@@ -13,13 +13,13 @@ final class DeviceDetailsViewModel: ObservableObject {
     }
 
     @Published private(set) var state = State.loading
-    @Published private(set) var feedback: String?
 
     // MARK: - Properties
 
     private let id: String
     private let service: DeviceDetailsService
     private let copy: (String) -> Void
+    private let onFeedback: (FeedbackMessage) -> Void
     private let onBack: () -> Void
 
     // MARK: - Init
@@ -28,11 +28,13 @@ final class DeviceDetailsViewModel: ObservableObject {
         id: String,
         service: DeviceDetailsService,
         copy: @escaping (String) -> Void = { UIPasteboard.general.string = $0 },
+        onFeedback: @escaping (FeedbackMessage) -> Void = { _ in },
         onBack: @escaping () -> Void = {}
     ) {
         self.id = id
         self.service = service
         self.copy = copy
+        self.onFeedback = onFeedback
         self.onBack = onBack
     }
 
@@ -47,11 +49,7 @@ final class DeviceDetailsViewModel: ObservableObject {
 
     func copyValue(of row: DeviceDetailRow) {
         copy(row.value)
-        feedback = "\(row.label) copiado"
-    }
-
-    func dismissFeedback() {
-        feedback = nil
+        onFeedback(.success("\(row.label) copiado."))
     }
 
     func back() {

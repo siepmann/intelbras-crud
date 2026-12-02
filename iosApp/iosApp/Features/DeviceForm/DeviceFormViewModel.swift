@@ -19,6 +19,7 @@ final class DeviceFormViewModel: ObservableObject {
     // MARK: - Properties
 
     private let service: DeviceFormService
+    private let onFeedback: (FeedbackMessage) -> Void
     private let onSaved: () -> Void
     private let onCancel: () -> Void
     private var original: DeviceFormInput?
@@ -31,10 +32,12 @@ final class DeviceFormViewModel: ObservableObject {
     init(
         service: DeviceFormService,
         mode: DeviceFormMode = .create,
+        onFeedback: @escaping (FeedbackMessage) -> Void = { _ in },
         onSaved: @escaping () -> Void = {},
         onCancel: @escaping () -> Void = {}
     ) {
         self.mode = mode
+        self.onFeedback = onFeedback
         self.onCancel = onCancel
         self.service = service
         self.onSaved = onSaved
@@ -87,6 +90,7 @@ final class DeviceFormViewModel: ObservableObject {
             case .create: try await service.create(input)
             case .edit(let id): try await service.update(id: id, input: input)
             }
+            onFeedback(.success(isEditing ? "Dispositivo atualizado." : "Dispositivo adicionado."))
             onSaved()
         } catch DeviceFormError.conflict(let field) {
             issues = [field: .duplicate]

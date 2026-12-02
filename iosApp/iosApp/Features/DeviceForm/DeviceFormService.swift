@@ -82,16 +82,11 @@ struct SharedDeviceFormService: DeviceFormService {
     }
 
     private static func translate(_ error: Error) -> DeviceFormError {
-        if let conflict = error.asKotlin as? DeviceError.Conflict, let field = conflict.field {
+        let kotlinError = (error as NSError).userInfo["KotlinException"]
+        if let conflict = kotlinError as? DeviceError.Conflict, let field = conflict.field {
             return .conflict(field.form)
         }
-        return .failure(error.localizedDescription)
-    }
-}
-
-private extension Error {
-    var asKotlin: Any? {
-        (self as NSError).userInfo["KotlinException"]
+        return .failure(UserMessage.text(for: error))
     }
 }
 

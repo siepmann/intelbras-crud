@@ -18,6 +18,7 @@ struct RootView: View {
                 }
         }
         .tint(AppColor.primary)
+        .feedbackOverlay(coordinator.feedback)
     }
 }
 
