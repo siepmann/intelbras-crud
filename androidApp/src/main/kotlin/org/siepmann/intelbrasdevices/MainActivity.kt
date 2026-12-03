@@ -1,21 +1,47 @@
 package org.siepmann.intelbrasdevices
 
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
+import androidx.activity.viewModels
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
+import org.koin.core.context.GlobalContext
+import org.siepmann.intelbrasdevices.app.AppCoordinator
+import org.siepmann.intelbrasdevices.app.RootView
+import org.siepmann.intelbrasdevices.domain.DeviceRepository
+import org.siepmann.intelbrasdevices.domain.OfflineSync
+import org.siepmann.intelbrasdevices.features.dashboard.SharedDeviceListing
+import org.siepmann.intelbrasdevices.features.details.SharedDeviceDetailsService
+import org.siepmann.intelbrasdevices.features.form.SharedDeviceFormService
+import org.siepmann.intelbrasdevices.ui.feedback.ContextTexts
 
 class MainActivity : ComponentActivity() {
+    private val coordinator by viewModels<AppCoordinator> {
+        viewModelFactory { initializer { makeCoordinator() } }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
+        setContent { RootView(coordinator) }
+    }
 
-        setContent {
-            MaterialTheme {
-                Text(Greeting().greet())
-            }
-        }
+    private fun makeCoordinator(): AppCoordinator {
+        val koin = GlobalContext.get()
+        val repository = koin.get<DeviceRepository>()
+        val texts = ContextTexts(applicationContext)
+        val clipboard = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+        return AppCoordinator(
+            listing = SharedDeviceListing(repository, koin.get<OfflineSync>()),
+            texts = texts,
+            formService = { SharedDeviceFormService(repository, texts) },
+            detailsService = { SharedDeviceDetailsService(repository, texts) },
+            copy = { clipboard.setPrimaryClip(ClipData.newPlainText(null, it)) },
+        )
     }
 }
