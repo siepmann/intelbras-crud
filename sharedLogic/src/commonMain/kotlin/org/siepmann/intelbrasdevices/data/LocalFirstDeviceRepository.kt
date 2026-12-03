@@ -8,14 +8,7 @@ import org.siepmann.intelbrasdevices.data.local.DeviceDao
 import org.siepmann.intelbrasdevices.data.local.DeviceEntity
 import org.siepmann.intelbrasdevices.data.remote.DeviceApi
 import org.siepmann.intelbrasdevices.data.remote.safeApiCall
-import org.siepmann.intelbrasdevices.domain.Device
-import org.siepmann.intelbrasdevices.domain.DeviceDraft
-import org.siepmann.intelbrasdevices.domain.DeviceError
-import org.siepmann.intelbrasdevices.domain.DeviceField
-import org.siepmann.intelbrasdevices.domain.DeviceFilter
-import org.siepmann.intelbrasdevices.domain.DeviceRepository
-import org.siepmann.intelbrasdevices.domain.DeviceType
-import org.siepmann.intelbrasdevices.domain.WriteOutcome
+import org.siepmann.intelbrasdevices.domain.*
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 

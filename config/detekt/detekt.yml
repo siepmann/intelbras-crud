@@ -7,6 +7,8 @@ naming:
       - Composable
 
 style:
+  WildcardImport:
+    active: false
   MagicNumber:
     ignoreAnnotated:
       - Composable

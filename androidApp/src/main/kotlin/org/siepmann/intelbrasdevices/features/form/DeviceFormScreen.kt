@@ -2,19 +2,7 @@ package org.siepmann.intelbrasdevices.features.form
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.defaultMinSize
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -37,12 +25,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.siepmann.intelbrasdevices.R
 import org.siepmann.intelbrasdevices.ui.components.AppTextField
 import org.siepmann.intelbrasdevices.ui.components.DeviceKind
-import org.siepmann.intelbrasdevices.ui.theme.AppColor
-import org.siepmann.intelbrasdevices.ui.theme.AppFontWeight
-import org.siepmann.intelbrasdevices.ui.theme.AppRadius
-import org.siepmann.intelbrasdevices.ui.theme.AppSize
-import org.siepmann.intelbrasdevices.ui.theme.AppSpacing
-import org.siepmann.intelbrasdevices.ui.theme.appText
+import org.siepmann.intelbrasdevices.ui.theme.*
 
 private val SegmentPadding = 4.dp
 private val SegmentHeight = 40.dp

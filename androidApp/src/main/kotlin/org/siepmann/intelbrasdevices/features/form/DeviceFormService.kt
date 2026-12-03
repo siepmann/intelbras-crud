@@ -2,15 +2,7 @@ package org.siepmann.intelbrasdevices.features.form
 
 import kotlinx.coroutines.flow.first
 import org.siepmann.intelbrasdevices.R
-import org.siepmann.intelbrasdevices.domain.Device
-import org.siepmann.intelbrasdevices.domain.DeviceDraft
-import org.siepmann.intelbrasdevices.domain.DeviceError
-import org.siepmann.intelbrasdevices.domain.DeviceField
-import org.siepmann.intelbrasdevices.domain.DeviceRepository
-import org.siepmann.intelbrasdevices.domain.DeviceValidator
-import org.siepmann.intelbrasdevices.domain.FieldIssue
-import org.siepmann.intelbrasdevices.domain.ValidationResult
-import org.siepmann.intelbrasdevices.domain.WriteOutcome
+import org.siepmann.intelbrasdevices.domain.*
 import org.siepmann.intelbrasdevices.ui.components.DeviceKind
 import org.siepmann.intelbrasdevices.ui.feedback.Texts
 import org.siepmann.intelbrasdevices.ui.feedback.UserMessage

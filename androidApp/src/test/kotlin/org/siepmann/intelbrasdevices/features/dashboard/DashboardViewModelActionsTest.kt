@@ -5,11 +5,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.siepmann.intelbrasdevices.domain.WriteOutcome
-import org.siepmann.intelbrasdevices.ui.components.DeviceAction
-import org.siepmann.intelbrasdevices.ui.components.DeviceFilterOption
-import org.siepmann.intelbrasdevices.ui.components.DeviceKind
-import org.siepmann.intelbrasdevices.ui.components.DeviceRowModel
-import org.siepmann.intelbrasdevices.ui.components.DeviceSyncState
+import org.siepmann.intelbrasdevices.ui.components.*
 import org.siepmann.intelbrasdevices.ui.feedback.FeedbackMessage
 
 class DashboardViewModelActionsTest : DashboardViewModelTestBase() {
