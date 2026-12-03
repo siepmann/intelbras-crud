@@ -168,8 +168,4 @@ Todo PR para `develop` ou `master` roda `.github/workflows/ci.yml`:
   indicadores offline) com testes.
 - **Conflito `409`:** coberto por testes com servidor simulado, mas não verificado no servidor real.
 - **Cobertura:** sem relatório no CI; a composição do app e os adaptadores Kotlin ↔ Swift não têm teste unitário.
-- **Estado "salvando" do formulário:** sem snapshot.
-- **Acessibilidade:** só os rótulos básicos; falta revisão com VoiceOver e Dynamic Type.
 - **Localização:** textos em português, sem catálogo `.xcstrings`; plurais tratados em código.
-- **Limpeza do template:** remover `Greeting` e `Platform*` do módulo compartilhado.
-- **Proteção de branches:** as regras de `master`/`develop` só são aplicadas em repositório público ou plano pago.

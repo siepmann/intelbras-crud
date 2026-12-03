@@ -14,7 +14,7 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             MaterialTheme {
-                Text(Greeting().greet())
+                Text("Intelbras Devices")
             }
         }
     }
