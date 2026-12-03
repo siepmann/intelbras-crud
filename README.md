@@ -167,5 +167,8 @@ Todo PR para `develop` ou `master` roda `.github/workflows/ci.yml`:
 - **Android:** implementar a interface (tema, navegação, dashboard, formulário, detalhes, feedback e
   indicadores offline) com testes.
 - **Conflito `409`:** coberto por testes com servidor simulado, mas não verificado no servidor real.
-- **Cobertura:** sem relatório no CI; a composição do app e os adaptadores Kotlin ↔ Swift não têm teste unitário.
+- **Cobertura:** o CI só roda os testes e não gera relatório de cobertura, então não há número nem mínimo
+  exigido no PR. A composição do app (`IntelbrasDevicesApp`, `RootView`) e os adaptadores Kotlin ↔ Swift
+  (`SharedDeviceListing`, `FormService`, `DetailsService`) não têm teste unitário: testá-los exigiria um fake do
+  repositório em Kotlin, e hoje só são exercitados manualmente no app.
 - **Localização:** textos em português, sem catálogo `.xcstrings`; plurais tratados em código.
