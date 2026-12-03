@@ -22,4 +22,5 @@ object AppSize {
     val chip = 36.dp
     val deviceIcon = 40.dp
     val icon = 24.dp
+    val border = 1.dp
 }

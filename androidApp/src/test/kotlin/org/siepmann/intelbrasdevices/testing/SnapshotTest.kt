@@ -3,6 +3,7 @@ package org.siepmann.intelbrasdevices.testing
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -19,6 +20,7 @@ import org.siepmann.intelbrasdevices.ui.theme.AppTheme
 
 /**
  * Base dos testes de screenshot: tela de 402x874 dp a 3x, o mesmo tamanho do iPhone 17 usado nos snapshots do iOS.
+ * Por padrão só o componente é capturado (largura da tela); `fullScreen` captura a tela inteira.
  * As imagens ficam em `src/test/snapshots/<Classe>/<nome>.png`.
  */
 @RunWith(RobolectricTestRunner::class)
@@ -30,11 +32,13 @@ abstract class SnapshotTest {
 
     protected fun snapshot(
         name: String,
+        fullScreen: Boolean = false,
         content: @Composable () -> Unit,
     ) {
         compose.setContent {
             AppTheme {
-                Box(Modifier.fillMaxSize().background(AppColor.background)) { content() }
+                val size = if (fullScreen) Modifier.fillMaxSize() else Modifier.fillMaxWidth()
+                Box(size.background(AppColor.background)) { content() }
             }
         }
         compose.onRoot().captureRoboImage(
