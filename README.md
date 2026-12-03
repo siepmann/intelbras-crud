@@ -3,10 +3,10 @@
 # Intelbras Devices
 
 App de gerenciamento de dispositivos (centrais de alarme e câmeras) do case técnico da Intelbras.
-A lógica de negócio, a rede e o banco local ficam em **Kotlin Multiplatform**; a interface do iOS é **SwiftUI nativa**.
+A lógica de negócio, a rede e o banco local ficam em **Kotlin Multiplatform**; a interface do iOS é **SwiftUI nativa** e a do Android é **Jetpack Compose**.
 
 - **iOS:** completo (listar, buscar, filtrar, favoritar, criar, editar, excluir, detalhes e fila offline).
-- **Android:** esqueleto do projeto e módulo compartilhado prontos; as telas ainda não foram feitas (ver [Pendências](#pendências)).
+- **Android:** mesmas telas e fluxos do iOS (dashboard, formulário, detalhes, feedback e indicadores offline), com testes unitários e de snapshot (Roborazzi).
 
 ## Setup
 
@@ -58,7 +58,10 @@ sharedLogic/         Kotlin Multiplatform (Android + iOS)
 iosApp/              SwiftUI nativo
   Features/          Dashboard, DeviceForm e DeviceDetails (View + ViewModel + serviço)
   UI/                Componentes, tema e Strings (textos)
-androidApp/          App Android (a implementar)
+androidApp/          Jetpack Compose
+  app/               AppCoordinator (navegação) e RootView
+  features/          Dashboard, form e details (Screen + ViewModel + serviço)
+  ui/                Componentes, tema e feedback; textos em res/values/strings.xml
 ```
 
 ```mermaid
@@ -164,8 +167,8 @@ Todo PR para `develop` ou `master` roda `.github/workflows/ci.yml`:
 
 ## Pendências
 
-- **Android:** implementar a interface (tema, navegação, dashboard, formulário, detalhes, feedback e
-  indicadores offline) com testes.
+- **Android sem validação em aparelho:** o coordinator tem testes, mas a composição na `MainActivity` (Koin e
+  clipboard) e a navegação real não foram exercitadas manualmente em emulador.
 - **Conflito `409`:** coberto por testes com servidor simulado, mas não verificado no servidor real.
 - **Cobertura:** o CI só roda os testes e não gera relatório de cobertura, então não há número nem mínimo
   exigido no PR. A composição do app (`IntelbrasDevicesApp`, `RootView`) e os adaptadores Kotlin ↔ Swift
