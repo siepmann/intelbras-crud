@@ -1,32 +1,16 @@
 package org.siepmann.intelbrasdevices.data
 
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-import org.siepmann.intelbrasdevices.data.local.DeviceDao
-import org.siepmann.intelbrasdevices.data.local.DeviceEntity
-import org.siepmann.intelbrasdevices.data.local.OperationFailure
-import org.siepmann.intelbrasdevices.data.local.OperationKind
-import org.siepmann.intelbrasdevices.data.local.PendingOperationDao
-import org.siepmann.intelbrasdevices.data.local.PendingOperationEntity
+import org.siepmann.intelbrasdevices.data.local.*
 import org.siepmann.intelbrasdevices.data.remote.DeviceApi
 import org.siepmann.intelbrasdevices.data.remote.safeApiCall
-import org.siepmann.intelbrasdevices.domain.DeviceDraft
-import org.siepmann.intelbrasdevices.domain.DeviceError
-import org.siepmann.intelbrasdevices.domain.DeviceRepository
-import org.siepmann.intelbrasdevices.domain.DeviceType
-import org.siepmann.intelbrasdevices.domain.OfflineSync
-import org.siepmann.intelbrasdevices.domain.SyncReport
-import org.siepmann.intelbrasdevices.domain.SyncState
-import org.siepmann.intelbrasdevices.domain.SyncSummary
+import org.siepmann.intelbrasdevices.domain.*
 
 /**
  * Envia a fila em ordem. Sem rede (ou token recusado) a rodada para e nada é perdido. Erros inesperados

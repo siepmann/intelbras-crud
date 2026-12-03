@@ -7,11 +7,7 @@ import io.ktor.http.HttpStatusCode
 import io.ktor.http.headersOf
 import kotlinx.coroutines.test.runTest
 import kotlinx.io.IOException
-import org.siepmann.intelbrasdevices.data.local.DeviceEntity
-import org.siepmann.intelbrasdevices.data.local.FakeDeviceDao
-import org.siepmann.intelbrasdevices.data.local.FakePendingOperationDao
-import org.siepmann.intelbrasdevices.data.local.OperationKind
-import org.siepmann.intelbrasdevices.data.local.PendingOperationEntity
+import org.siepmann.intelbrasdevices.data.local.*
 import org.siepmann.intelbrasdevices.data.remote.ApiConfig
 import org.siepmann.intelbrasdevices.data.remote.DeviceApi
 import org.siepmann.intelbrasdevices.data.remote.createHttpClient

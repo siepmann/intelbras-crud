@@ -2,14 +2,7 @@ package org.siepmann.intelbrasdevices.features.dashboard
 
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
-import org.siepmann.intelbrasdevices.domain.Device
-import org.siepmann.intelbrasdevices.domain.DeviceFilter
-import org.siepmann.intelbrasdevices.domain.DeviceRepository
-import org.siepmann.intelbrasdevices.domain.DeviceType
-import org.siepmann.intelbrasdevices.domain.DeviceValidator
-import org.siepmann.intelbrasdevices.domain.OfflineSync
-import org.siepmann.intelbrasdevices.domain.SyncState
-import org.siepmann.intelbrasdevices.domain.WriteOutcome
+import org.siepmann.intelbrasdevices.domain.*
 import org.siepmann.intelbrasdevices.ui.components.DeviceFilterOption
 import org.siepmann.intelbrasdevices.ui.components.DeviceKind
 import org.siepmann.intelbrasdevices.ui.components.DeviceRowModel

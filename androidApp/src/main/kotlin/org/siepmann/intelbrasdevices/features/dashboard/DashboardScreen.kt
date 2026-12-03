@@ -2,27 +2,13 @@ package org.siepmann.intelbrasdevices.features.dashboard
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.Text
+import androidx.compose.material3.*
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -36,20 +22,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.siepmann.intelbrasdevices.R
-import org.siepmann.intelbrasdevices.ui.components.ConfirmationDialog
-import org.siepmann.intelbrasdevices.ui.components.DeviceActionsSheet
-import org.siepmann.intelbrasdevices.ui.components.DeviceFilterOption
-import org.siepmann.intelbrasdevices.ui.components.DeviceListCard
-import org.siepmann.intelbrasdevices.ui.components.DeviceRowModel
-import org.siepmann.intelbrasdevices.ui.components.FilterChips
-import org.siepmann.intelbrasdevices.ui.components.SearchBar
-import org.siepmann.intelbrasdevices.ui.components.StatusKind
-import org.siepmann.intelbrasdevices.ui.components.StatusView
-import org.siepmann.intelbrasdevices.ui.theme.AppColor
-import org.siepmann.intelbrasdevices.ui.theme.AppFontWeight
-import org.siepmann.intelbrasdevices.ui.theme.AppSize
-import org.siepmann.intelbrasdevices.ui.theme.AppSpacing
-import org.siepmann.intelbrasdevices.ui.theme.appText
+import org.siepmann.intelbrasdevices.ui.components.*
+import org.siepmann.intelbrasdevices.ui.theme.*
 
 private val SheetCorner = 24.dp
 

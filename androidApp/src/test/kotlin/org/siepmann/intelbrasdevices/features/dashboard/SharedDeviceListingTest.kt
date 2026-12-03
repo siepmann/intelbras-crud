@@ -7,16 +7,7 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Test
-import org.siepmann.intelbrasdevices.domain.Device
-import org.siepmann.intelbrasdevices.domain.DeviceDraft
-import org.siepmann.intelbrasdevices.domain.DeviceFilter
-import org.siepmann.intelbrasdevices.domain.DeviceRepository
-import org.siepmann.intelbrasdevices.domain.DeviceType
-import org.siepmann.intelbrasdevices.domain.OfflineSync
-import org.siepmann.intelbrasdevices.domain.SyncReport
-import org.siepmann.intelbrasdevices.domain.SyncState
-import org.siepmann.intelbrasdevices.domain.SyncSummary
-import org.siepmann.intelbrasdevices.domain.WriteOutcome
+import org.siepmann.intelbrasdevices.domain.*
 import org.siepmann.intelbrasdevices.ui.components.DeviceFilterOption
 import org.siepmann.intelbrasdevices.ui.components.DeviceKind
 import org.siepmann.intelbrasdevices.ui.components.DeviceRowModel

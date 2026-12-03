@@ -1,10 +1,6 @@
 package org.siepmann.intelbrasdevices.data.local
 
-import androidx.room.Dao
-import androidx.room.Insert
-import androidx.room.OnConflictStrategy
-import androidx.room.Query
-import androidx.room.Transaction
+import androidx.room.*
 import kotlinx.coroutines.flow.Flow
 import org.siepmann.intelbrasdevices.domain.DeviceType
 import org.siepmann.intelbrasdevices.domain.SyncState
