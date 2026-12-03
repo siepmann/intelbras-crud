@@ -1,3 +1,101 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">IntelbrasDevices</string>
+
+    <!-- Comuns -->
+    <string name="common_confirm">Confirmar</string>
+    <string name="common_cancel">Cancelar</string>
+    <string name="common_save">Salvar</string>
+    <string name="common_retry">Tentar novamente</string>
+    <string name="common_back">Voltar</string>
+    <string name="common_close">Fechar</string>
+    <string name="common_not_found">Dispositivo não encontrado.</string>
+
+    <!-- Dashboard -->
+    <string name="dashboard_title">Meus dispositivos</string>
+    <string name="dashboard_add">Adicionar</string>
+    <string name="dashboard_search">Pesquisar</string>
+    <string name="dashboard_clear_search">Limpar busca</string>
+    <string name="dashboard_no_results">Nenhum dispositivo encontrado.</string>
+    <string name="dashboard_empty">Nenhum dispositivo cadastrado.</string>
+    <string name="dashboard_delete_title">Remover dispositivo?</string>
+    <string name="dashboard_delete_message">Você tem certeza que deseja remover este dispositivo?</string>
+    <string name="dashboard_stale_data">%1$s Mostrando os últimos dados salvos.</string>
+    <string name="dashboard_more_actions">Mais ações de %1$s</string>
+    <plurals name="dashboard_devices">
+        <item quantity="one">%d dispositivo</item>
+        <item quantity="other">%d dispositivos</item>
+    </plurals>
+    <plurals name="dashboard_pending">
+        <item quantity="one">%d pendente</item>
+        <item quantity="other">%d pendentes</item>
+    </plurals>
+    <plurals name="dashboard_failed">
+        <item quantity="one">%d com falha</item>
+        <item quantity="other">%d com falha</item>
+    </plurals>
+
+    <!-- Filtros -->
+    <string name="filter_all">Todos</string>
+    <string name="filter_favorites">Favoritos</string>
+    <string name="filter_video">Câmeras</string>
+    <string name="filter_alarm">Alarmes</string>
+
+    <!-- Tipos -->
+    <string name="kind_alarm">Alarme</string>
+    <string name="kind_video">Câmera</string>
+    <string name="kind_video_type">Vídeo</string>
+
+    <!-- Sincronização -->
+    <string name="sync_pending">Pendente</string>
+    <string name="sync_failed">Falhou</string>
+    <string name="sync_will_be_sent">Será enviado quando houver conexão.</string>
+    <string name="sync_saved_offline">Salvo offline.</string>
+    <string name="sync_removed_offline">Removido offline.</string>
+
+    <!-- Ações do dispositivo -->
+    <string name="action_info">Informações</string>
+    <string name="action_edit">Editar dispositivo</string>
+    <string name="action_retry_sync">Tentar enviar novamente</string>
+    <string name="action_discard_changes">Descartar alterações</string>
+    <string name="action_favorite">Marcar favorito</string>
+    <string name="action_unfavorite">Remover favorito</string>
+    <string name="action_delete">Remover dispositivo</string>
+
+    <!-- Formulário -->
+    <string name="form_new_device">Novo dispositivo</string>
+    <string name="form_edit_device">Editar dispositivo</string>
+    <string name="form_device_type">Tipo de dispositivo</string>
+    <string name="form_name">Nome</string>
+    <string name="form_mac_address">Endereço MAC</string>
+    <string name="form_password">Senha</string>
+    <string name="form_serial">Número de série</string>
+    <string name="form_username">Usuário</string>
+    <string name="form_hide_password">Ocultar senha</string>
+    <string name="form_show_password">Mostrar senha</string>
+    <string name="form_created">Dispositivo adicionado.</string>
+    <string name="form_updated">Dispositivo atualizado.</string>
+    <string name="form_deleted">Dispositivo removido.</string>
+    <string name="form_required">Campo obrigatório</string>
+    <string name="form_invalid_mac">MAC inválido. Use 12 caracteres hexadecimais, como AA:BB:CC:DD:EE:FF</string>
+    <string name="form_invalid_password">A senha deve ter 4 ou 6 dígitos</string>
+    <string name="form_duplicate_mac">Já existe uma central com esse MAC</string>
+    <string name="form_duplicate_serial">Já existe uma câmera com esse serial</string>
+
+    <!-- Detalhes -->
+    <string name="details_title">Informações</string>
+    <string name="details_active">Ativo</string>
+    <string name="details_type">Tipo</string>
+    <string name="details_mac_address">MAC Address</string>
+    <string name="details_copy">Copiar %1$s</string>
+    <string name="details_copied">%1$s copiado.</string>
+
+    <!-- Erros -->
+    <string name="error_network">Sem conexão com a internet.</string>
+    <string name="error_timeout">O servidor demorou para responder.</string>
+    <string name="error_unauthorized">Token de acesso inválido.</string>
+    <string name="error_unknown">Ocorreu um erro inesperado.</string>
+    <string name="error_conflict_mac">Já existe um dispositivo com esse MAC Address.</string>
+    <string name="error_conflict_serial">Já existe um dispositivo com esse número de série.</string>
+    <string name="error_conflict">Já existe um dispositivo com esse identificador.</string>
 </resources>
