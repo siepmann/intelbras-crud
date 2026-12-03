@@ -13,7 +13,42 @@ env:
   IOS_DESTINATION: platform=iOS Simulator,name=iPhone 17
 
 jobs:
+  changes:
+    name: Mudanças
+    runs-on: ubuntu-latest
+    outputs:
+      shared: ${{ steps.filter.outputs.shared }}
+      ios: ${{ steps.filter.outputs.ios }}
+      android: ${{ steps.filter.outputs.android }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dorny/paths-filter@v3
+        id: filter
+        with:
+          filters: |
+            common: &common
+              - 'gradle/**'
+              - 'build.gradle.kts'
+              - 'settings.gradle.kts'
+              - 'gradle.properties'
+              - 'config/**'
+              - '.github/workflows/ci.yml'
+            shared:
+              - *common
+              - 'sharedLogic/**'
+            ios:
+              - *common
+              - 'sharedLogic/**'
+              - 'iosApp/**'
+            android:
+              - *common
+              - 'sharedLogic/**'
+              - 'androidApp/**'
+
   shared:
+    needs: changes
+    if: needs.changes.outputs.shared == 'true'
     name: Shared (lint + testes)
     runs-on: macos-26
     timeout-minutes: 40
@@ -41,6 +76,8 @@ jobs:
         run: ./gradlew :sharedLogic:iosSimulatorArm64Test
 
   ios:
+    needs: changes
+    if: needs.changes.outputs.ios == 'true'
     name: iOS (swiftlint + testes)
     runs-on: macos-26
     timeout-minutes: 60
@@ -87,6 +124,8 @@ jobs:
           path: ${{ runner.temp }}/tests.xcresult
 
   android:
+    needs: changes
+    if: needs.changes.outputs.android == 'true'
     name: Android (lint + testes + snapshots)
     runs-on: macos-26
     timeout-minutes: 40
