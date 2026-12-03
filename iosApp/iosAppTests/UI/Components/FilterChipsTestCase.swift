@@ -26,4 +26,20 @@ final class FilterChipsTestCase: XCTestCase {
         // Then
         assertSnapshot(matching: sut, size: size)
     }
+
+    func test_view_withVideoSelected_shouldMatchSnapshot() {
+        // Given / When
+        let sut = FilterChips(selection: .constant(.video)).padding()
+
+        // Then
+        assertSnapshot(matching: sut, size: size)
+    }
+
+    func test_view_withAlarmSelected_shouldMatchSnapshot() {
+        // Given / When
+        let sut = FilterChips(selection: .constant(.alarm)).padding()
+
+        // Then
+        assertSnapshot(matching: sut, size: size)
+    }
 }
