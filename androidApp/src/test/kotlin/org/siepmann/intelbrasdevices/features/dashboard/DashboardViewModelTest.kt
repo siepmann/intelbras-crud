@@ -1,6 +1,7 @@
 package org.siepmann.intelbrasdevices.features.dashboard
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Test
 import org.siepmann.intelbrasdevices.ui.components.DeviceFilterOption
 
@@ -66,6 +67,17 @@ class DashboardViewModelTest : DashboardViewModelTestBase() {
 
         assertEquals(DashboardState.Empty, sut.state)
         assertEquals(2, listing.refreshCallCount)
+    }
+
+    @Test
+    fun refresh_whileSyncing_shouldIgnoreRepeatedCalls() {
+        val sut = makeSut()
+
+        val repeated = sut.refresh()
+        idle()
+
+        assertNull(repeated)
+        assertEquals(1, listing.refreshCallCount)
     }
 
     @Test
