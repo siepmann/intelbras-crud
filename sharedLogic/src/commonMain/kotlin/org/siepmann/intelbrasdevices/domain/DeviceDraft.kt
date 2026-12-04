@@ -25,7 +25,7 @@ sealed interface DeviceDraft {
 
 enum class DeviceField { NAME, MAC_ADDRESS, SERIAL, USERNAME, PASSWORD }
 
-enum class FieldIssue { REQUIRED, INVALID_MAC, INVALID_PASSWORD }
+enum class FieldIssue { REQUIRED, INVALID_MAC, INVALID_PASSWORD, INVALID_SERIAL }
 
 data class FieldError(
     val field: DeviceField,

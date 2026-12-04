@@ -112,6 +112,7 @@ private extension FieldIssue {
         case .required: return .required
         case .invalidMac: return .invalidMac
         case .invalidPassword: return .invalidPassword
+        case .invalidSerial: return .invalidSerial
         }
     }
 }

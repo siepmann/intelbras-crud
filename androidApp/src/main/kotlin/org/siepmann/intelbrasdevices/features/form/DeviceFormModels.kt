@@ -10,6 +10,7 @@ enum class DeviceFormIssue {
     Required,
     InvalidMac,
     InvalidPassword,
+    InvalidSerial,
     Duplicate,
     ;
 
@@ -19,6 +20,7 @@ enum class DeviceFormIssue {
             Required -> R.string.form_required
             InvalidMac -> R.string.form_invalid_mac
             InvalidPassword -> R.string.form_invalid_password
+            InvalidSerial -> R.string.form_invalid_serial
             Duplicate ->
                 if (field == DeviceFormField.MacAddress) R.string.form_duplicate_mac else R.string.form_duplicate_serial
         }
