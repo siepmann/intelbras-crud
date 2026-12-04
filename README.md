@@ -127,9 +127,18 @@ Versões em `gradle/libs.versions.toml`.
 
 ```
 ./gradlew :sharedLogic:iosSimulatorArm64Test
+./gradlew :androidApp:testDebugUnitTest
+./gradlew :androidApp:verifyRoborazziDebug
 ./gradlew :sharedLogic:ktlintCheck :sharedLogic:detekt
 cd iosApp && swiftlint lint --strict
 ```
+
+Testes do Android:
+
+- **Unitários:** `./gradlew :androidApp:testDebugUnitTest` (ViewModels e coordenador, com *fakes* e Robolectric).
+- **Screenshots (Roborazzi):** `./gradlew :androidApp:verifyRoborazziDebug` compara com as imagens de referência em
+  `androidApp/src/test/snapshots/` (tolerância de 1%). Para gravar ou atualizar as imagens, rode
+  `./gradlew :androidApp:recordRoborazziDebug`.
 
 Testes do iOS: rode o esquema `iosApp` (⌘U) no Xcode, em um **iPhone 17**.
 
