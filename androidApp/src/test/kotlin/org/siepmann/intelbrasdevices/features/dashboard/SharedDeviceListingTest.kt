@@ -126,6 +126,8 @@ class SharedDeviceListingTest {
 
         override fun observeSummary(): Flow<SyncSummary> = flowOf(SyncSummary(pending = 2, failed = 1))
 
+        override fun observeReconnections(): Flow<Unit> = flowOf(Unit)
+
         override suspend fun syncNow(): SyncReport = error("não usado")
 
         override suspend fun retry(deviceId: String) {

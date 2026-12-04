@@ -1,6 +1,8 @@
 package org.siepmann.intelbrasdevices.features.dashboard
 
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.flow
 import org.siepmann.intelbrasdevices.domain.WriteOutcome
 import org.siepmann.intelbrasdevices.ui.components.DeviceFilterOption
@@ -23,6 +25,8 @@ class DeviceListingFake : DeviceListing {
     val deleteCalls = mutableListOf<Pair<String, DeviceKind>>()
     val favoriteCalls = mutableListOf<Pair<String, Boolean>>()
     var refreshCallCount = 0
+    var refreshGate: CompletableDeferred<Unit>? = null
+    val reconnections = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
 
     override fun observeDevices(
         query: String,
@@ -35,6 +39,7 @@ class DeviceListingFake : DeviceListing {
 
     override suspend fun refresh() {
         refreshCallCount++
+        refreshGate?.await()
         refreshError?.let { throw it }
     }
 
@@ -58,6 +63,8 @@ class DeviceListingFake : DeviceListing {
     override fun observeTotalCount(): Flow<Int> = flow { totals.forEach { emit(it) } }
 
     override fun observeSyncSummary(): Flow<SyncSummaryModel> = flow { summaries.forEach { emit(it) } }
+
+    override fun observeReconnections(): Flow<Unit> = reconnections
 
     override suspend fun retrySync(id: String) {
         retryCalls += id

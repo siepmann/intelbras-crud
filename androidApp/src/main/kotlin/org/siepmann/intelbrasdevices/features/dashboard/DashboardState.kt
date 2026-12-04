@@ -38,15 +38,19 @@ data class DashboardUiState(
     val totalCount: Int = 0,
     val devices: List<DeviceRowModel>? = null,
     val isSyncing: Boolean = true,
+    val isSilentRefresh: Boolean = false,
     val syncError: String? = null,
 ) {
+    /** O indicador de puxar para atualizar não aparece no refresh automático de retorno à tela. */
+    val showsRefreshIndicator: Boolean get() = isSyncing && !isSilentRefresh
+
     /** O banco local manda: com dados salvos a lista aparece mesmo se a sincronização falhar. */
     val state: DashboardState
         get() =
             when {
                 !devices.isNullOrEmpty() -> DashboardState.Content(devices, syncError)
                 devices != null && criteria.isActive -> DashboardState.NoResults
-                isSyncing -> DashboardState.Loading
+                showsRefreshIndicator -> DashboardState.Loading
                 syncError != null -> DashboardState.Error(syncError)
                 devices == null -> DashboardState.Loading
                 else -> DashboardState.Empty

@@ -37,6 +37,8 @@ class SharedDeviceListing(
     override fun observeSyncSummary(): Flow<SyncSummaryModel> =
         offlineSync.observeSummary().map { SyncSummaryModel(it.pending, it.failed) }
 
+    override fun observeReconnections(): Flow<Unit> = offlineSync.observeReconnections()
+
     override suspend fun retrySync(id: String) = offlineSync.retry(id)
 
     override suspend fun discardChanges(id: String) = offlineSync.discard(id)

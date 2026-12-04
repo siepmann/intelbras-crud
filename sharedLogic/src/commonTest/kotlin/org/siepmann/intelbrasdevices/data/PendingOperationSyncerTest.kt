@@ -341,4 +341,42 @@ class PendingOperationSyncerTest {
             assertEquals(listOf("POST /alarm-centrals"), requests)
             assertEquals("srv1", dao.devices.single().id)
         }
+
+    @Test
+    fun reconnectionIsSignalledAfterTheQueueIsSent() =
+        runTest {
+            dao.insert(local)
+            enqueue(OperationKind.CREATE, "local-1")
+            val sut = makeSUT(kotlinx.coroutines.CoroutineScope(UnconfinedTestDispatcher(testScheduler)))
+            var pendingWhenSignalled: Int? = null
+            val collector =
+                launch(UnconfinedTestDispatcher(testScheduler)) {
+                    sut.observeReconnections().collect { pendingWhenSignalled = operations.operations.size }
+                }
+            sut.start()
+
+            online.value = true
+            withContext(Dispatchers.Default) {
+                withTimeout(5_000) { while (pendingWhenSignalled == null) delay(10) }
+            }
+
+            assertEquals(0, pendingWhenSignalled)
+            collector.cancel()
+        }
+
+    @Test
+    fun connectionPresentAtStartIsNotAReconnection() =
+        runTest {
+            online.value = true
+            val sut = makeSUT(kotlinx.coroutines.CoroutineScope(UnconfinedTestDispatcher(testScheduler)))
+            var signals = 0
+            val collector =
+                launch(UnconfinedTestDispatcher(testScheduler)) { sut.observeReconnections().collect { signals++ } }
+
+            sut.start()
+            withContext(Dispatchers.Default) { delay(100) }
+
+            assertEquals(0, signals)
+            collector.cancel()
+        }
 }

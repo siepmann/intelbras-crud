@@ -10,6 +10,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -34,6 +35,7 @@ fun DashboardScreen(
     modifier: Modifier = Modifier,
 ) {
     val ui by viewModel.uiState.collectAsStateWithLifecycle()
+    LaunchedEffect(viewModel) { viewModel.onAppear() }
     Box(modifier.fillMaxSize()) {
         DashboardContent(
             state = ui.state,
@@ -46,7 +48,7 @@ fun DashboardScreen(
             onMore = viewModel::showActions,
             onRefresh = { viewModel.refresh() },
             onAdd = viewModel::add,
-            isRefreshing = ui.isSyncing,
+            isRefreshing = ui.showsRefreshIndicator,
         )
         ui.actionsTarget?.let { device ->
             ModalBottomSheet(

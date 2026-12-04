@@ -29,6 +29,8 @@ interface DeviceListing {
 
     fun observeSyncSummary(): Flow<SyncSummaryModel>
 
+    fun observeReconnections(): Flow<Unit>
+
     suspend fun retrySync(id: String)
 
     suspend fun discardChanges(id: String)

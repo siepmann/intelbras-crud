@@ -21,6 +21,9 @@ interface OfflineSync {
 
     fun observeSummary(): Flow<SyncSummary>
 
+    /** Emite a cada retorno da conexão, depois de a fila ter sido enviada. A rede presente ao iniciar não conta. */
+    fun observeReconnections(): Flow<Unit>
+
     suspend fun syncNow(): SyncReport
 
     /** Devolve uma operação com falha à fila e tenta enviá-la. */

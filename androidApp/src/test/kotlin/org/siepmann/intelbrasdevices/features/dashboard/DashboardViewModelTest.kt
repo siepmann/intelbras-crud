@@ -1,7 +1,10 @@
 package org.siepmann.intelbrasdevices.features.dashboard
 
+import kotlinx.coroutines.CompletableDeferred
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.siepmann.intelbrasdevices.ui.components.DeviceFilterOption
 
@@ -184,5 +187,75 @@ class DashboardViewModelTest : DashboardViewModelTestBase() {
         idle()
 
         assertEquals(SyncSummaryModel(2, 1), sut.uiState.value.syncSummary)
+    }
+
+    @Test
+    fun onAppear_onReturn_shouldRefreshWithoutIndicator() {
+        val sut = makeSut()
+        sut.onAppear()
+        idle()
+
+        sut.onAppear()
+
+        assertTrue(sut.uiState.value.isSyncing)
+        assertFalse(sut.uiState.value.showsRefreshIndicator)
+        idle()
+        assertEquals(2, listing.refreshCallCount)
+    }
+
+    @Test
+    fun refresh_duringSilentRefresh_shouldShowIndicator() {
+        val sut = makeSut()
+        sut.onAppear()
+        idle()
+        sut.onAppear()
+
+        sut.refresh()
+
+        assertTrue(sut.uiState.value.showsRefreshIndicator)
+    }
+
+    @Test
+    fun reconnection_duringRefresh_shouldRefreshAgainAfterIt() {
+        val gate = CompletableDeferred<Unit>()
+        listing.refreshGate = gate
+        makeSut()
+        idle()
+
+        listing.reconnections.tryEmit(Unit)
+        idle()
+        assertEquals(1, listing.refreshCallCount)
+        gate.complete(Unit)
+        idle()
+
+        assertEquals(2, listing.refreshCallCount)
+    }
+
+    @Test
+    fun silentRefresh_whileRunning_shouldKeepStaleMessage() {
+        listing.emissions = listOf(listOf(device))
+        listing.refreshError = networkError
+        val sut = makeSut()
+        idle()
+        val before = sut.state
+        listing.refreshGate = CompletableDeferred()
+
+        sut.refresh(isSilent = true)
+        idle()
+
+        assertEquals(before, sut.state)
+    }
+
+    @Test
+    fun silentRefresh_whileRunningWithoutDevices_shouldNotShowLoading() {
+        listing.emissions = listOf(emptyList())
+        val sut = makeSut()
+        idle()
+        listing.refreshGate = CompletableDeferred()
+
+        sut.refresh(isSilent = true)
+        idle()
+
+        assertEquals(DashboardState.Empty, sut.state)
     }
 }

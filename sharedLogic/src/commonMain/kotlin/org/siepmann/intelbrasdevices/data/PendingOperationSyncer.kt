@@ -2,9 +2,11 @@ package org.siepmann.intelbrasdevices.data
 
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.withIndex
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import org.siepmann.intelbrasdevices.data.local.*
@@ -28,6 +30,7 @@ class PendingOperationSyncer(
 ) : OfflineSync {
     private val mutex = Mutex()
     private var job: Job? = null
+    private val reconnections = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
 
     private enum class Step { DONE, FAILED, SKIPPED, STOP }
 
@@ -37,8 +40,13 @@ class PendingOperationSyncer(
             scope.launch {
                 monitor.isOnline
                     .distinctUntilChanged()
-                    .filter { it }
-                    .collect { syncNow() }
+                    .withIndex()
+                    .filter { it.value }
+                    .collect { (index, _) ->
+                        syncNow()
+                        // O índice 0 é o estado encontrado ao iniciar, não um retorno da conexão.
+                        if (index > 0) reconnections.tryEmit(Unit)
+                    }
             }
     }
 
@@ -46,6 +54,8 @@ class PendingOperationSyncer(
         operations.observeAll().map { all ->
             SyncSummary(pending = all.count { it.failure == null }, failed = all.count { it.failure != null })
         }
+
+    override fun observeReconnections(): Flow<Unit> = reconnections
 
     override suspend fun syncNow(): SyncReport =
         mutex.withLock {

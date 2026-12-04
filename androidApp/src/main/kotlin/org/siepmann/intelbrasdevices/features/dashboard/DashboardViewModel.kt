@@ -33,6 +33,7 @@ class DashboardViewModel(
 
     private var debounceJob: Job? = null
     private var refreshJob: Job? = null
+    private var hasAppeared = false
 
     init {
         // O banco local é observado para os critérios atuais; a observação reinicia quando eles mudam.
@@ -50,12 +51,33 @@ class DashboardViewModel(
         viewModelScope.launch {
             listing.observeSyncSummary().collect { summary -> mutableState.update { it.copy(syncSummary = summary) } }
         }
+        viewModelScope.launch {
+            listing.observeReconnections().collect {
+                // Um refresh em andamento pode ter começado sem rede; o da reconexão vem depois dele.
+                refreshJob?.join()
+                refresh(isSilent = true)
+            }
+        }
         refresh()
     }
 
-    fun refresh(): Job? {
-        if (refreshJob?.isActive == true) return null
-        mutableState.update { it.copy(isSyncing = true, syncError = null) }
+    /** A primeira exibição já é coberta pelo refresh inicial; cada retorno à tela atualiza de novo, sem indicador. */
+    fun onAppear(): Job? {
+        if (hasAppeared) return refresh(isSilent = true)
+        hasAppeared = true
+        return null
+    }
+
+    fun refresh(isSilent: Boolean = false): Job? {
+        if (refreshJob?.isActive == true) {
+            // Puxar durante um refresh silencioso passa a mostrar o indicador.
+            if (!isSilent) mutableState.update { it.copy(isSilentRefresh = false) }
+            return null
+        }
+        // No refresh silencioso a mensagem anterior fica na tela até sair o resultado.
+        mutableState.update {
+            it.copy(isSyncing = true, isSilentRefresh = isSilent, syncError = it.syncError.takeIf { _ -> isSilent })
+        }
 
         val job =
             viewModelScope.launch {
