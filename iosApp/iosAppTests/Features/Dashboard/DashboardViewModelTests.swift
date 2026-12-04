@@ -103,13 +103,17 @@ struct DashboardViewModelTests {
         // Given
         let sut = DashboardViewModel(listing: spy)
         var continuation: CheckedContinuation<Void, Never>?
+        let (started, startedSignal) = AsyncStream.makeStream(of: Void.self)
         spy.refreshHandler = {
-            await withCheckedContinuation { continuation = $0 }
+            await withCheckedContinuation {
+                continuation = $0
+                startedSignal.yield()
+            }
         }
 
         // When
         let first = Task { await sut.refresh() }
-        await Task.yield()
+        for await _ in started { break }
         await sut.refresh()
         continuation?.resume()
         await first.value
