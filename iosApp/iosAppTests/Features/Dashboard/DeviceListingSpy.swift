@@ -11,6 +11,7 @@ final class DeviceListingSpy: DeviceListing {
     var deleteResult: WriteResult = .synced
     var summaries: [SyncSummaryModel] = []
     var totals: [Int] = []
+    var reconnections = AsyncStream<Void> { $0.finish() }
     private(set) var retryCalls: [String] = []
     private(set) var discardCalls: [String] = []
     private(set) var deleteCalls: [(id: String, kind: DeviceKind)] = []
@@ -51,6 +52,10 @@ final class DeviceListingSpy: DeviceListing {
             summaries.forEach { continuation.yield($0) }
             continuation.finish()
         }
+    }
+
+    func observeReconnections() -> AsyncStream<Void> {
+        reconnections
     }
 
     func retrySync(id: String) async {

@@ -37,7 +37,8 @@ struct DashboardView: View {
         }
         .toolbar(.hidden, for: .navigationBar)
         .task(id: viewModel.criteria) { await viewModel.observe() }
-        .task { await viewModel.refresh() }
+        .task { await viewModel.onAppear() }
+        .task { await viewModel.observeReconnections() }
         .task { await viewModel.observeTotalCount() }
         .task { await viewModel.observeSyncSummary() }
     }

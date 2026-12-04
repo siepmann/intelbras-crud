@@ -32,6 +32,8 @@ final class DashboardViewModel: ObservableObject {
     @Published private var isSyncing = true
     @Published private var syncError: String?
     private var isRefreshing = false
+    private var hasAppeared = false
+    private var hasPendingReconnection = false
 
     /// O banco local manda: com dados salvos a lista aparece mesmo se a sincronização falhar.
     var state: State {
@@ -95,17 +97,46 @@ final class DashboardViewModel: ObservableObject {
         }
     }
 
-    func refresh() async {
+    /// A primeira exibição carrega normalmente; cada retorno à tela atualiza em silêncio.
+    func onAppear() async {
+        let isReturn = hasAppeared
+        hasAppeared = true
+        await refresh(isSilent: isReturn)
+    }
+
+    /// A cada retorno da conexão atualiza em silêncio; se já houver um refresh em andamento, repete ao final dele.
+    func observeReconnections() async {
+        for await _ in listing.observeReconnections() {
+            if isRefreshing {
+                hasPendingReconnection = true
+            } else {
+                await refresh(isSilent: true)
+            }
+        }
+    }
+
+    func refresh(isSilent: Bool = false) async {
         guard !isRefreshing else { return }
         isRefreshing = true
-        isSyncing = true
-        defer {
-            isRefreshing = false
-            isSyncing = false
+        defer { isRefreshing = false }
+        var silent = isSilent
+        repeat {
+            hasPendingReconnection = false
+            await sync(isSilent: silent)
+            silent = true
+        } while hasPendingReconnection && !Task.isCancelled
+    }
+
+    /// Em silêncio não há tela de carregamento e a mensagem anterior fica até sair o resultado.
+    private func sync(isSilent: Bool) async {
+        if !isSilent {
+            isSyncing = true
+            syncError = nil
         }
-        syncError = nil
+        defer { isSyncing = false }
         do {
             try await listing.refresh()
+            syncError = nil
         } catch {
             if !Task.isCancelled { syncError = UserMessage.text(for: error) }
         }

@@ -10,6 +10,7 @@ protocol DeviceListing {
     func observeSyncSummary() -> AsyncStream<SyncSummaryModel>
     func retrySync(id: String) async
     func discardChanges(id: String) async
+    func observeReconnections() -> AsyncStream<Void>
 }
 
 /// Quantas escritas offline aguardam envio e quantas desistiram de ser enviadas sozinhas.
@@ -91,6 +92,19 @@ struct SharedDeviceListing: DeviceListing {
 
     func discardChanges(id: String) async {
         try? await offlineSync.discard(deviceId: id)
+    }
+
+    func observeReconnections() -> AsyncStream<Void> {
+        let offlineSync = offlineSync
+        return AsyncStream { continuation in
+            let task = Task {
+                for await _ in offlineSync.observeReconnections() {
+                    continuation.yield()
+                }
+                continuation.finish()
+            }
+            continuation.onTermination = { _ in task.cancel() }
+        }
     }
 
     private static func makeRow(from device: Device) -> DeviceRowModel {
