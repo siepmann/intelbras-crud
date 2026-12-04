@@ -179,6 +179,7 @@ Todo PR para `develop` ou `master` roda `.github/workflows/ci.yml`:
 
 ## Pendências
 
+- **iOS sem validação em aparelho:** o app iOS não foi testado em dispositivo físico.
 - **Android sem validação em aparelho:** o coordinator tem testes, mas a composição na `MainActivity` (Koin e
   clipboard) e a navegação real não foram exercitadas manualmente em emulador.
 - **Conflito `409`:** coberto por testes com servidor simulado, mas não verificado no servidor real.
