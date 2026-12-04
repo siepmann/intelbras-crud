@@ -4,6 +4,7 @@ final class DeviceListingSpy: DeviceListing {
     var emissions: [[DeviceRowModel]] = []
     var emissionsForCriteria: ((String, DeviceFilterOption) -> [[DeviceRowModel]])?
     var refreshError: Error?
+    var refreshHandler: (() async throws -> Void)?
     private(set) var observedCriteria: [DashboardViewModel.Criteria] = []
     var deleteError: Error?
     var favoriteError: Error?
@@ -62,6 +63,7 @@ final class DeviceListingSpy: DeviceListing {
 
     func refresh() async throws {
         refreshCallCount += 1
+        if let refreshHandler { try await refreshHandler() }
         if let refreshError { throw refreshError }
     }
 }

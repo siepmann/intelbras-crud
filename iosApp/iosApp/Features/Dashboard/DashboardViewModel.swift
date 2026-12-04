@@ -31,6 +31,7 @@ final class DashboardViewModel: ObservableObject {
     @Published private var devices: [DeviceRowModel]?
     @Published private var isSyncing = true
     @Published private var syncError: String?
+    private var isRefreshing = false
 
     /// O banco local manda: com dados salvos a lista aparece mesmo se a sincronização falhar.
     var state: State {
@@ -95,14 +96,19 @@ final class DashboardViewModel: ObservableObject {
     }
 
     func refresh() async {
+        guard !isRefreshing else { return }
+        isRefreshing = true
         isSyncing = true
+        defer {
+            isRefreshing = false
+            isSyncing = false
+        }
         syncError = nil
         do {
             try await listing.refresh()
         } catch {
             if !Task.isCancelled { syncError = UserMessage.text(for: error) }
         }
-        isSyncing = false
     }
 
     /// O texto digitado aparece na hora; a consulta só muda depois da pausa na digitação.

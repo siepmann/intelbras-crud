@@ -98,4 +98,23 @@ struct DashboardViewModelTests {
         #expect(sut.state == .empty)
         #expect(spy.refreshCallCount == 2)
     }
+
+    @Test func refresh_whileSyncing_shouldIgnoreRepeatedCalls() async {
+        // Given
+        let sut = DashboardViewModel(listing: spy)
+        var continuation: CheckedContinuation<Void, Never>?
+        spy.refreshHandler = {
+            await withCheckedContinuation { continuation = $0 }
+        }
+
+        // When
+        let first = Task { await sut.refresh() }
+        await Task.yield()
+        await sut.refresh()
+        continuation?.resume()
+        await first.value
+
+        // Then
+        #expect(spy.refreshCallCount == 1)
+    }
 }

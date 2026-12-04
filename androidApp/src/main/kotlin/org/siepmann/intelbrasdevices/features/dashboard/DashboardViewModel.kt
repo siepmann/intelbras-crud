@@ -32,6 +32,7 @@ class DashboardViewModel(
     val state: DashboardState get() = mutableState.value.state
 
     private var debounceJob: Job? = null
+    private var refreshJob: Job? = null
 
     init {
         // O banco local é observado para os critérios atuais; a observação reinicia quando eles mudam.
@@ -52,9 +53,11 @@ class DashboardViewModel(
         refresh()
     }
 
-    fun refresh(): Job =
-        viewModelScope.launch {
-            mutableState.update { it.copy(isSyncing = true, syncError = null) }
+    fun refresh(): Job? {
+        if (refreshJob?.isActive == true) return null
+        mutableState.update { it.copy(isSyncing = true, syncError = null) }
+
+        val job = viewModelScope.launch {
             val error =
                 try {
                     listing.refresh()
@@ -64,6 +67,9 @@ class DashboardViewModel(
                 }
             mutableState.update { it.copy(isSyncing = false, syncError = error) }
         }
+        refreshJob = job
+        return job
+    }
 
     /** O texto digitado aparece na hora; a consulta só muda depois da pausa na digitação. */
     fun updateSearchText(text: String) {
