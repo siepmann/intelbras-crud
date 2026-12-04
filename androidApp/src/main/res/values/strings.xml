@@ -79,6 +79,7 @@
     <string name="form_required">Campo obrigatório</string>
     <string name="form_invalid_mac">MAC inválido. Use 12 caracteres hexadecimais, como AA:BB:CC:DD:EE:FF</string>
     <string name="form_invalid_password">A senha deve ter 4 ou 6 dígitos</string>
+    <string name="form_invalid_serial">O serial deve ter exatamente 13 caracteres</string>
     <string name="form_duplicate_mac">Já existe uma central com esse MAC</string>
     <string name="form_duplicate_serial">Já existe uma câmera com esse serial</string>
 

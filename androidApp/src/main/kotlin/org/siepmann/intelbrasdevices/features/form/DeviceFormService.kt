@@ -104,6 +104,7 @@ class SharedDeviceFormService(
                     FieldIssue.REQUIRED -> DeviceFormIssue.Required
                     FieldIssue.INVALID_MAC -> DeviceFormIssue.InvalidMac
                     FieldIssue.INVALID_PASSWORD -> DeviceFormIssue.InvalidPassword
+                    FieldIssue.INVALID_SERIAL -> DeviceFormIssue.InvalidSerial
                 }
     }
 }

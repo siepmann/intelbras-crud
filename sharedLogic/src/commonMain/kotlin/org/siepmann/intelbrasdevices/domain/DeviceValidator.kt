@@ -2,6 +2,7 @@ package org.siepmann.intelbrasdevices.domain
 
 object DeviceValidator {
     private const val MAC_LENGTH = 12
+    const val SERIAL_LENGTH = 13
     private val macSeparators = Regex("[:\\-]")
     private val macPattern = Regex("^[0-9A-F]{$MAC_LENGTH}$")
     private val alarmPasswordPattern = Regex("^(\\d{4}|\\d{6})$")
@@ -48,12 +49,16 @@ object DeviceValidator {
         draft: DeviceDraft.Video,
         errors: MutableList<FieldError>,
     ): DeviceDraft {
-        if (draft.serial.isBlank()) errors += FieldError(DeviceField.SERIAL, FieldIssue.REQUIRED)
+        val serial = draft.serial.trim()
+        when {
+            serial.isEmpty() -> errors += FieldError(DeviceField.SERIAL, FieldIssue.REQUIRED)
+            serial.length != SERIAL_LENGTH -> errors += FieldError(DeviceField.SERIAL, FieldIssue.INVALID_SERIAL)
+        }
         if (draft.username.isBlank()) errors += FieldError(DeviceField.USERNAME, FieldIssue.REQUIRED)
         if (draft.password.isEmpty()) errors += FieldError(DeviceField.PASSWORD, FieldIssue.REQUIRED)
         return draft.copy(
             name = draft.name.trim(),
-            serial = draft.serial.trim(),
+            serial = serial,
             username = draft.username.trim(),
         )
     }
