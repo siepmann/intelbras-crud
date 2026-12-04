@@ -102,7 +102,10 @@ Escritas (criar, editar, excluir) tentam a API primeiro; se falharem **por rede*
 - A UI atualiza na hora e marca o item como **pendente**.
 - Há uma operação por dispositivo, sem *payload*: o conteúdo é lido da linha do banco. Edições seguidas viram
   um só envio.
-- O `PendingOperationSyncer` envia em ordem quando a conexão volta e a cada `refresh`.
+- O `PendingOperationSyncer` envia em ordem quando a conexão volta e na abertura do app com rede.
+- Ao voltar ao dashboard ou recuperar a conexão, a lista é atualizada e o aviso de dados desatualizados some.
+- **Limitação do simulador iOS:** o monitor de rede percebe a queda, mas não o retorno. Nele a fila só é enviada
+  ao reabrir o app.
 - Sem rede ou com token recusado, a rodada para sem perder nada. Até 3 tentativas por operação.
 - Conflito (`409`) e outras recusas viram **falha**; o usuário escolhe **tentar novamente** ou **descartar**.
 - Excluir algo que já não existe (`404`) conta como concluído.
