@@ -57,16 +57,17 @@ class DashboardViewModel(
         if (refreshJob?.isActive == true) return null
         mutableState.update { it.copy(isSyncing = true, syncError = null) }
 
-        val job = viewModelScope.launch {
-            val error =
-                try {
-                    listing.refresh()
-                    null
-                } catch (e: DeviceError) {
-                    UserMessage.text(e, texts)
-                }
-            mutableState.update { it.copy(isSyncing = false, syncError = error) }
-        }
+        val job =
+            viewModelScope.launch {
+                val error =
+                    try {
+                        listing.refresh()
+                        null
+                    } catch (e: DeviceError) {
+                        UserMessage.text(e, texts)
+                    }
+                mutableState.update { it.copy(isSyncing = false, syncError = error) }
+            }
         refreshJob = job
         return job
     }
