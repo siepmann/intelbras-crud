@@ -56,7 +56,8 @@ class DashboardViewModel(
     fun refresh(): Job? {
         if (refreshJob?.isActive == true) return null
         mutableState.update { it.copy(isSyncing = true, syncError = null) }
-        return viewModelScope.launch {
+
+        val job = viewModelScope.launch {
             val error =
                 try {
                     listing.refresh()
@@ -65,7 +66,9 @@ class DashboardViewModel(
                     UserMessage.text(e, texts)
                 }
             mutableState.update { it.copy(isSyncing = false, syncError = error) }
-        }.also { refreshJob = it }
+        }
+        refreshJob = job
+        return job
     }
 
     /** O texto digitado aparece na hora; a consulta só muda depois da pausa na digitação. */
