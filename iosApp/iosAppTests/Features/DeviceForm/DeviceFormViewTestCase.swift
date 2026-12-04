@@ -33,6 +33,20 @@ final class DeviceFormViewTestCase: XCTestCase {
         assertSnapshot(matching: DeviceFormView(viewModel: viewModel), size: size)
     }
 
+    func test_view_withInvalidSerial_shouldShowSerialError() async {
+        // Given
+        spy.validationResult = [.serial: .invalidSerial]
+        let viewModel = DeviceFormViewModel(service: spy)
+        viewModel.input.kind = .video
+        viewModel.input.serial = "SN-INVÁLIDO"
+
+        // When
+        await viewModel.submit()
+
+        // Then
+        assertSnapshot(matching: DeviceFormView(viewModel: viewModel), size: size)
+    }
+
     func test_view_withVideoFilled_shouldShowVideoFields() {
         // Given
         let viewModel = DeviceFormViewModel(service: spy)

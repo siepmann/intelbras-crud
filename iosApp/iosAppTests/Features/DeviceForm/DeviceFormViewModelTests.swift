@@ -27,6 +27,21 @@ struct DeviceFormViewModelTests {
         #expect(sut.errorMessage(for: .password) == nil)
     }
 
+    @Test func submit_withInvalidSerial_shouldShowSerialErrorAndNotCreate() async {
+        // Given
+        spy.validationResult = [.serial: .invalidSerial]
+        let sut = DeviceFormViewModel(service: spy)
+        sut.input.kind = .video
+        sut.input.serial = "SN-INVÁLIDO"
+
+        // When
+        await sut.submit()
+
+        // Then
+        #expect(spy.createdInputs.isEmpty)
+        #expect(sut.errorMessage(for: .serial) == "O serial deve ter exatamente 13 caracteres")
+    }
+
     @Test func submit_withValidInput_shouldCreateAndNotifySaved() async {
         // Given
         var saved = 0

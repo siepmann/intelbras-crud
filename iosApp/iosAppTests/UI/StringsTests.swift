@@ -68,6 +68,7 @@ struct StringsTests {
         #expect(DeviceFormIssue.required.message(for: .name) == "Campo obrigatório")
         #expect(DeviceFormIssue.invalidPassword.message(for: .password) == "A senha deve ter 4 ou 6 dígitos")
         #expect(DeviceFormIssue.invalidMac.message(for: .macAddress).hasPrefix("MAC inválido"))
+        #expect(DeviceFormIssue.invalidSerial.message(for: .serial) == "O serial deve ter exatamente 13 caracteres")
         #expect(DeviceFormIssue.duplicate.message(for: .macAddress) == "Já existe uma central com esse MAC")
         #expect(DeviceFormIssue.duplicate.message(for: .serial) == "Já existe uma câmera com esse serial")
     }
