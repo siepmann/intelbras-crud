@@ -6,6 +6,7 @@ protocol DeviceListing {
     func refresh() async throws
     func setFavorite(id: String, isFavorite: Bool) async throws
     func delete(id: String, kind: DeviceKind) async throws -> WriteResult
+    func observeTotalCount() -> AsyncStream<Int>
     func observeSyncSummary() -> AsyncStream<SyncSummaryModel>
     func retrySync(id: String) async
     func discardChanges(id: String) async
@@ -55,6 +56,20 @@ struct SharedDeviceListing: DeviceListing {
 
     func delete(id: String, kind: DeviceKind) async throws -> WriteResult {
         try await repository.delete(id: id, type: kind == .alarm ? .alarm : .video).result
+    }
+
+    /// Total de dispositivos salvos, sem busca nem filtro.
+    func observeTotalCount() -> AsyncStream<Int> {
+        let repository = repository
+        return AsyncStream { continuation in
+            let task = Task {
+                for await devices in repository.observeDevices(query: "", filter: .all) {
+                    continuation.yield(devices.count)
+                }
+                continuation.finish()
+            }
+            continuation.onTermination = { _ in task.cancel() }
+        }
     }
 
     func observeSyncSummary() -> AsyncStream<SyncSummaryModel> {

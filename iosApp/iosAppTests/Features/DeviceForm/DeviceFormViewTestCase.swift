@@ -70,6 +70,50 @@ final class DeviceFormViewTestCase: XCTestCase {
         assertSnapshot(matching: DeviceFormView(viewModel: viewModel), size: size)
     }
 
+    func test_view_withEmptyVideo_shouldShowFieldErrors() async {
+        // Given
+        spy.validationResult = [.name: .required, .serial: .required, .username: .required, .password: .required]
+        let viewModel = DeviceFormViewModel(service: spy)
+        viewModel.input.kind = .video
+        await viewModel.submit()
+
+        // When / Then
+        assertSnapshot(matching: DeviceFormView(viewModel: viewModel), size: size)
+    }
+
+    func test_view_whenSubmitFails_shouldShowGeneralError() async {
+        // Given
+        spy.createError = DeviceFormError.failure("Sem conexão com o servidor")
+        let viewModel = DeviceFormViewModel(service: spy)
+        await viewModel.submit()
+
+        // When / Then
+        assertSnapshot(matching: DeviceFormView(viewModel: viewModel), size: size)
+    }
+
+    func test_view_inEditModeWithAlarm_shouldShowPrefilledFieldsWithoutKindPicker() async {
+        // Given
+        spy.loadResult = .success(DeviceFormInput(
+            kind: .alarm, name: "Central Sala", macAddress: "AA:BB:CC:DD:EE:FF", password: "123456"
+        ))
+        let viewModel = DeviceFormViewModel(service: spy, mode: .edit(id: "1"))
+        await viewModel.load()
+
+        // When / Then
+        assertSnapshot(matching: DeviceFormView(viewModel: viewModel), size: size)
+    }
+
+    func test_view_inEditModeWhenLoadFails_shouldShowError() async {
+        // Given
+        spy.loadResult = .failure(DeviceFormError.failure("Dispositivo não encontrado"))
+        let viewModel = DeviceFormViewModel(service: spy, mode: .edit(id: "1"))
+        await viewModel.load()
+        await viewModel.submit()
+
+        // When / Then
+        assertSnapshot(matching: DeviceFormView(viewModel: viewModel), size: size)
+    }
+
     func test_view_inEditModeWithVideo_shouldShowPrefilledFieldsWithoutKindPicker() async {
         // Given
         spy.loadResult = .success(DeviceFormInput(

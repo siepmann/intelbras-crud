@@ -12,6 +12,7 @@ enum DeviceFormIssue: Equatable {
     case required
     case invalidMac
     case invalidPassword
+    case invalidSerial
     case duplicate
 
     func message(for field: DeviceFormField) -> String {
@@ -19,6 +20,7 @@ enum DeviceFormIssue: Equatable {
         case .required: return Strings.Form.required.string
         case .invalidMac: return Strings.Form.invalidMac.string
         case .invalidPassword: return Strings.Form.invalidPassword.string
+        case .invalidSerial: return Strings.Form.invalidSerial.string
         case .duplicate:
             return (field == .macAddress ? Strings.Form.duplicateMac : Strings.Form.duplicateSerial).string
         }

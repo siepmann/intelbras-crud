@@ -27,9 +27,11 @@ final class DashboardViewModel: ObservableObject {
     @Published private(set) var deleteTarget: DeviceRowModel?
     @Published private(set) var isDeleting = false
     @Published private(set) var syncSummary = SyncSummaryModel.none
+    @Published private(set) var totalCount = 0
     @Published private var devices: [DeviceRowModel]?
     @Published private var isSyncing = true
     @Published private var syncError: String?
+    private var isRefreshing = false
 
     /// O banco local manda: com dados salvos a lista aparece mesmo se a sincronização falhar.
     var state: State {
@@ -80,6 +82,13 @@ final class DashboardViewModel: ObservableObject {
         }
     }
 
+    /// O contador do cabeçalho é sempre o total salvo, mesmo com busca ou filtro ativos.
+    func observeTotalCount() async {
+        for await count in listing.observeTotalCount() {
+            totalCount = count
+        }
+    }
+
     func observeSyncSummary() async {
         for await summary in listing.observeSyncSummary() {
             syncSummary = summary
@@ -87,14 +96,19 @@ final class DashboardViewModel: ObservableObject {
     }
 
     func refresh() async {
+        guard !isRefreshing else { return }
+        isRefreshing = true
         isSyncing = true
+        defer {
+            isRefreshing = false
+            isSyncing = false
+        }
         syncError = nil
         do {
             try await listing.refresh()
         } catch {
             if !Task.isCancelled { syncError = UserMessage.text(for: error) }
         }
-        isSyncing = false
     }
 
     /// O texto digitado aparece na hora; a consulta só muda depois da pausa na digitação.

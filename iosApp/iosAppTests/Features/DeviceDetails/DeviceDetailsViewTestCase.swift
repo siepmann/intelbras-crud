@@ -44,6 +44,14 @@ final class DeviceDetailsViewTestCase: XCTestCase {
         assertSnapshot(matching: await makeSUT(), size: size)
     }
 
+    func test_view_whileLoading_shouldShowProgress() {
+        // Given
+        let viewModel = DeviceDetailsViewModel(id: "1", service: spy)
+
+        // When / Then
+        assertSnapshot(matching: DeviceDetailsView(viewModel: viewModel), size: size)
+    }
+
     func test_view_whenDeviceIsMissing_shouldShowNotFound() async {
         // Given
         spy.emissions = [nil]

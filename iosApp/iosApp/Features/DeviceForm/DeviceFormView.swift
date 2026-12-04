@@ -80,6 +80,7 @@ struct DeviceFormView: View {
                     isSelected ? AppColor.background : .clear,
                     in: RoundedRectangle(cornerRadius: AppRadius.card)
                 )
+                .contentShape(RoundedRectangle(cornerRadius: AppRadius.card))
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(isSelected ? .isSelected : [])

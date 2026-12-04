@@ -96,6 +96,7 @@ enum Strings {
         static let invalidMac: LocalizedStringResource =
             "MAC inválido. Use 12 caracteres hexadecimais, como AA:BB:CC:DD:EE:FF"
         static let invalidPassword: LocalizedStringResource = "A senha deve ter 4 ou 6 dígitos"
+        static let invalidSerial: LocalizedStringResource = "O serial deve ter exatamente 13 caracteres"
         static let duplicateMac: LocalizedStringResource = "Já existe uma central com esse MAC"
         static let duplicateSerial: LocalizedStringResource = "Já existe uma câmera com esse serial"
     }

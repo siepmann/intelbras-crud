@@ -13,7 +13,7 @@ class DeviceValidatorTest {
 
     private fun video(
         name: String = "Camera",
-        serial: String = "SN1",
+        serial: String = "1234567890123",
         username: String = "admin",
         password: String = "pw",
     ) = DeviceDraft.Video(name, serial, username, password)
@@ -76,10 +76,22 @@ class DeviceValidatorTest {
     }
 
     @Test
-    fun validVideoIsTrimmed() {
-        val result = assertIs<ValidationResult.Valid>(DeviceValidator.validate(video(name = " Cam ", serial = " S ")))
+    fun invalidSerialIsRejected() {
+        listOf("123456789012", "12345678901234", "SN1").forEach {
+            assertEquals(
+                listOf(FieldError(DeviceField.SERIAL, FieldIssue.INVALID_SERIAL)),
+                errorsOf(video(serial = it)),
+                it,
+            )
+        }
+    }
 
-        assertEquals(video(name = "Cam", serial = "S"), result.draft)
+    @Test
+    fun validVideoIsTrimmed() {
+        val draft = video(name = " Cam ", serial = " 1234567890123 ")
+        val result = assertIs<ValidationResult.Valid>(DeviceValidator.validate(draft))
+
+        assertEquals(video(name = "Cam", serial = "1234567890123"), result.draft)
     }
 
     @Test

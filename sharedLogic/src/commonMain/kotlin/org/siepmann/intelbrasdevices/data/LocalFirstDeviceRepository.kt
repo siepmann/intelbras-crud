@@ -4,18 +4,13 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import org.siepmann.intelbrasdevices.data.local.DeviceDao
 import org.siepmann.intelbrasdevices.data.local.DeviceEntity
 import org.siepmann.intelbrasdevices.data.remote.DeviceApi
 import org.siepmann.intelbrasdevices.data.remote.safeApiCall
-import org.siepmann.intelbrasdevices.domain.Device
-import org.siepmann.intelbrasdevices.domain.DeviceDraft
-import org.siepmann.intelbrasdevices.domain.DeviceError
-import org.siepmann.intelbrasdevices.domain.DeviceField
-import org.siepmann.intelbrasdevices.domain.DeviceFilter
-import org.siepmann.intelbrasdevices.domain.DeviceRepository
-import org.siepmann.intelbrasdevices.domain.DeviceType
-import org.siepmann.intelbrasdevices.domain.WriteOutcome
+import org.siepmann.intelbrasdevices.domain.*
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
@@ -26,6 +21,8 @@ class LocalFirstDeviceRepository(
     private val queue: PendingOperationQueue,
     private val idGenerator: () -> String = { Uuid.random().toString() },
 ) : DeviceRepository {
+    private val refreshMutex = Mutex()
+
     override fun observeDevices(
         query: String,
         filter: DeviceFilter,
@@ -44,14 +41,16 @@ class LocalFirstDeviceRepository(
     override fun observeDevice(id: String): Flow<Device?> = dao.observeById(id).map { it?.toDomain() }
 
     override suspend fun refresh() =
-        safeApiCall {
-            coroutineScope {
-                val alarms = async { api.alarms() }
-                val videos = async { api.videos() }
-                val snapshot = alarms.await().map { it.toEntity() } + videos.await().map { it.toEntity() }
-                // Dispositivos removidos offline ainda existem no servidor até a fila ser enviada.
-                val removedOffline = queue.pendingDeleteIds()
-                dao.replaceServerSnapshot(snapshot.filterNot { it.id in removedOffline })
+        refreshMutex.withLock {
+            safeApiCall {
+                coroutineScope {
+                    val alarms = async { api.alarms() }
+                    val videos = async { api.videos() }
+                    val snapshot = alarms.await().map { it.toEntity() } + videos.await().map { it.toEntity() }
+                    // Dispositivos removidos offline ainda existem no servidor até a fila ser enviada.
+                    val removedOffline = queue.pendingDeleteIds()
+                    dao.replaceServerSnapshot(snapshot.filterNot { it.id in removedOffline })
+                }
             }
         }
 

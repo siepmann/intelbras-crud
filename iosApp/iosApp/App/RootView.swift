@@ -19,6 +19,7 @@ struct RootView: View {
         }
         .tint(AppColor.primary)
         .feedbackOverlay(coordinator.feedback)
+        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
     }
 }
 

@@ -4,11 +4,7 @@ import androidx.room.Room
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.siepmann.intelbrasdevices.domain.DeviceType
-import kotlin.test.AfterTest
-import kotlin.test.BeforeTest
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertNull
+import kotlin.test.*
 
 class DeviceDaoTest {
     private lateinit var db: AppDatabase

@@ -21,6 +21,21 @@ extension DashboardViewModelTests {
         #expect(sut.syncSummary == SyncSummaryModel(pending: 2, failed: 1))
     }
 
+    @Test func observeTotalCount_shouldExposeLatestTotalRegardlessOfFilter() async {
+        // Given
+        spy.totals = [3, 4]
+        spy.emissions = [[device]]
+        let sut = DashboardViewModel(listing: spy)
+        sut.select(filter: .favorites)
+
+        // When
+        await sut.observe()
+        await sut.observeTotalCount()
+
+        // Then
+        #expect(sut.totalCount == 4)
+    }
+
     @Test func perform_retrySync_shouldRetryDeviceAndNotForward() async {
         // Given
         var forwarded = 0

@@ -1,35 +1,177 @@
-This is a Kotlin Multiplatform project targeting Android, iOS.
+![CI](https://github.com/siepmann/intelbras-crud/actions/workflows/ci.yml/badge.svg?branch=develop)
 
-* [/iosApp](./iosApp/iosApp) contains an iOS application. Even if you’re sharing your UI with Compose Multiplatform,
-  you need this entry point for your iOS app. This is also where you should add SwiftUI code for your project.
+# Intelbras Devices
 
-* [/sharedLogic](./sharedLogic/src) is for the code that will be shared between app targets in the project.
-  The most important subfolder is [commonMain](./sharedLogic/src/commonMain/kotlin). If preferred, you
-  can add code to the platform-specific folders here too.
+App de gerenciamento de dispositivos (centrais de alarme e câmeras) do case técnico da Intelbras.
+A lógica de negócio, a rede e o banco local ficam em **Kotlin Multiplatform**; a interface do iOS é **SwiftUI nativa** e a do Android é **Jetpack Compose**.
 
-* [/sharedUI](./sharedUI/src) is for code that will be shared across your Compose Multiplatform applications.
-  It contains several subfolders:
-  - [commonMain](./sharedUI/src/commonMain/kotlin) is for code that’s common for all targets.
-  - Other folders are for Kotlin code that will be compiled for only the platform indicated in the folder name.
-    For example, if you want to use Apple’s CoreCrypto for the iOS part of your Kotlin app,
-    the [iosMain](./sharedUI/src/iosMain/kotlin) folder would be the right place for such calls.
-    Similarly, if you want to edit the Desktop (JVM) specific part, the [jvmMain](./sharedUI/src/jvmMain/kotlin)
-    folder is the appropriate location.
+- **iOS:** completo (listar, buscar, filtrar, favoritar, criar, editar, excluir, detalhes e fila offline).
+- **Android:** mesmas telas e fluxos do iOS (dashboard, formulário, detalhes, feedback e indicadores offline), com testes unitários e de snapshot (Roborazzi).
 
-### Running the apps
+## Setup
 
-Use the run configurations provided by the run widget in your IDE's toolbar. You can also use these commands and options:
+### Requisitos
 
-- Android app: `./gradlew :androidApp:assembleDebug`
-- iOS app: open the [/iosApp](./iosApp) directory in Xcode and run it from there.
+- macOS com **Xcode** recente (alvo iOS 16+) e simulador instalado.
+- **JDK 21**.
+- **Android Studio** (só para a parte Android).
+- SwiftLint: `brew install swiftlint`.
+- Dica: `brew install kdoctor && kdoctor` confere se o ambiente KMP está completo.
 
-### Running tests
+### URL da API e token
 
-Use the run button in your IDE's editor gutter, or run tests using Gradle tasks:
+O token **não é versionado**; a URL padrão já está no projeto.
 
-- Android tests: `./gradlew :sharedUI:testAndroidHostTest :sharedLogic:testAndroidHostTest`
-- iOS tests: `./gradlew :sharedLogic:iosSimulatorArm64Test`
+- **iOS:** copie `iosApp/Configuration/Secrets.xcconfig.example` para `iosApp/Configuration/Secrets.xcconfig`
+  (ignorado pelo git) e preencha `API_TOKEN`.
+- **Android:** copie as linhas de `local.properties.example` para `local.properties` (ignorado pelo git).
 
----
+Sem token o app abre, mas as chamadas à API falham e a tela mostra o erro. O CI roda sem token, pois os testes
+não chamam a API real.
 
-Learn more about [Kotlin Multiplatform](https://www.jetbrains.com/help/kotlin-multiplatform-dev/get-started.html)…
+## Como rodar
+
+### iOS
+
+1. Crie o `Secrets.xcconfig`.
+2. Abra `iosApp/iosApp.xcodeproj` no Xcode e rode o esquema `iosApp`.
+3. O Xcode executa o Gradle (`embedAndSignAppleFrameworkForXcode`) para compilar o módulo compartilhado; a
+   primeira build é demorada.
+
+Se o app foi instalado antes com outro esquema de banco, apague-o do simulador.
+
+### Android
+
+```
+./gradlew :androidApp:assembleDebug
+```
+
+## Arquitetura
+
+```
+sharedLogic/         Kotlin Multiplatform (Android + iOS)
+  domain/            Modelos, contratos (DeviceRepository, OfflineSync) e DeviceValidator
+  data/              LocalFirstDeviceRepository, fila offline e sincronizador
+  data/local/        Room (SQLite): entidades e DAOs
+  data/remote/       Ktor: API, DTOs, cliente HTTP e tradução de erros
+  di/                Koin
+iosApp/              SwiftUI nativo
+  Features/          Dashboard, DeviceForm e DeviceDetails (View + ViewModel + serviço)
+  UI/                Componentes, tema e Strings (textos)
+androidApp/          Jetpack Compose
+  app/               AppCoordinator (navegação) e RootView
+  features/          Dashboard, form e details (Screen + ViewModel + serviço)
+  ui/                Componentes, tema e feedback; textos em res/values/strings.xml
+```
+
+```mermaid
+flowchart LR
+    View[SwiftUI View] --> VM[ViewModel]
+    VM --> Service[Adaptadores Swift]
+    Service --> Repo[DeviceRepository - Kotlin]
+    Repo --> DB[(Room)]
+    Repo --> API[Ktor / API]
+    Sync[PendingOperationSyncer] --> DB
+    Sync --> API
+```
+
+- **MVVM-C no iOS.** Cada tela tem uma `View` sem lógica e um `ViewModel`. O `AppCoordinator` cuida da
+  navegação e injeta as dependências por construtor.
+- **O banco local é a fonte de verdade.** As telas observam o Room (`Flow`, exposto ao Swift como `AsyncStream`
+  pelo SKIE). A API só alimenta o banco (`refresh`) e recebe as escritas.
+- **Regras compartilhadas.** Validação (`DeviceValidator`), tratamento de erros e sincronização existem uma
+  vez, no Kotlin. Os textos ficam em cada plataforma (`UI/Strings.swift`); o módulo compartilhado expõe só
+  erros tipados.
+- **Adaptadores finos** isolam o Swift do Kotlin e são trocados por *spies* nos testes.
+
+## Como os favoritos sobrevivem à sincronização
+
+Favorito é um dado **só local**: a API não tem esse campo.
+
+- `is_favorite` existe apenas no Room.
+- `refresh()` faz *upsert* por `id` (`ON CONFLICT DO UPDATE`) atualizando só os campos do servidor, então o
+  favorito permanece.
+- Dispositivo criado offline recebe um `id` local; quando o servidor devolve o `id` definitivo,
+  `replaceKeepingFavorite` troca o `id` copiando o favorito.
+- Linhas com escrita pendente não são sobrescritas pelo `refresh`.
+
+## Fila offline
+
+Escritas (criar, editar, excluir) tentam a API primeiro; se falharem **por rede**, entram numa fila.
+
+- A UI atualiza na hora e marca o item como **pendente**.
+- Há uma operação por dispositivo, sem *payload*: o conteúdo é lido da linha do banco. Edições seguidas viram
+  um só envio.
+- O `PendingOperationSyncer` envia em ordem quando a conexão volta e a cada `refresh`.
+- Sem rede ou com token recusado, a rodada para sem perder nada. Até 3 tentativas por operação.
+- Conflito (`409`) e outras recusas viram **falha**; o usuário escolhe **tentar novamente** ou **descartar**.
+- Excluir algo que já não existe (`404`) conta como concluído.
+- O dashboard mostra o total de dispositivos e os contadores de pendentes e falhas.
+
+## Bibliotecas
+
+| Uso | Biblioteca |
+| --- | --- |
+| Rede | Ktor, kotlinx.serialization |
+| Banco local | Room (KMP) |
+| Injeção de dependência | Koin |
+| Concorrência | kotlinx.coroutines |
+| Ponte Kotlin ↔ Swift | SKIE |
+| Testes Kotlin | kotlin.test, ktor-client-mock, coroutines-test |
+| Testes iOS | Swift Testing, XCTest, swift-snapshot-testing |
+| Qualidade | ktlint, detekt, SwiftLint |
+
+Versões em `gradle/libs.versions.toml`.
+
+## Testes e qualidade
+
+```
+./gradlew :sharedLogic:iosSimulatorArm64Test
+./gradlew :sharedLogic:ktlintCheck :sharedLogic:detekt
+cd iosApp && swiftlint lint --strict
+```
+
+Testes do iOS: rode o esquema `iosApp` (⌘U) no Xcode, em um **iPhone 17**.
+
+- **Unitários:** validação, repositório, fila e sincronizador (Kotlin); ViewModels e coordenador (Swift, com
+  *spies*).
+- **Snapshots:** imagens de referência em `iosApp/Snapshots/`, geradas no iPhone 17. Imagem ausente é gravada
+  na primeira execução e o teste falha nessa rodada; rode de novo para confirmar. A comparação usa precisão de
+  93% para absorver pequenas diferenças entre versões do iOS.
+
+## Fluxo de branches e CI
+
+GitFlow simplificado: `master` é a versão estável e `develop` a integração. Features saem de `develop` em
+`feature/<nome>` (correções em `fix/<nome>`) e voltam por Pull Request.
+
+Todo PR para `develop` ou `master` roda `.github/workflows/ci.yml`:
+
+- **Shared:** ktlint, detekt e testes do módulo compartilhado.
+- **iOS:** SwiftLint e a suíte do app, incluindo snapshots, no simulador do iPhone 17.
+
+## Trade-offs
+
+- **UI nativa em vez de Compose Multiplatform.** Mantém a experiência de cada plataforma, ao custo de escrever
+  cada tela duas vezes; as regras ficam compartilhadas.
+- **Textos por plataforma.** Evita acoplar o Kotlin à localização, mas os textos existem uma vez por app.
+- **Uma operação por dispositivo, sem *payload*.** Simplifica a fila, mas não há histórico nem resolução de
+  conflito por campo.
+- **`refresh` completo.** A API não tem paginação nem *delta*; a lista inteira é baixada. Adequado ao volume do
+  case, não a milhares de itens.
+- **Segredos fora do repositório.** Exige um passo manual de setup.
+- **Senhas em texto no banco local.** O app precisa reenviá-las ao editar e sincronizar; o banco está no
+  *sandbox* do app, mas não é criptografado.
+- **Sem modo escuro.** Removido para manter o escopo.
+- **Snapshots presos a um simulador.** Protegem contra regressões visuais, mas podem exigir regravação quando
+  o iOS mudar.
+
+## Pendências
+
+- **Android sem validação em aparelho:** o coordinator tem testes, mas a composição na `MainActivity` (Koin e
+  clipboard) e a navegação real não foram exercitadas manualmente em emulador.
+- **Conflito `409`:** coberto por testes com servidor simulado, mas não verificado no servidor real.
+- **Cobertura:** o CI só roda os testes e não gera relatório de cobertura, então não há número nem mínimo
+  exigido no PR. A composição do app (`IntelbrasDevicesApp`, `RootView`) e os adaptadores Kotlin ↔ Swift
+  (`SharedDeviceListing`, `FormService`, `DetailsService`) não têm teste unitário: testá-los exigiria um fake do
+  repositório em Kotlin, e hoje só são exercitados manualmente no app.
+- **Localização:** textos em português, sem catálogo `.xcstrings`; plurais tratados em código.

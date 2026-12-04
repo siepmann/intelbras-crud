@@ -4,11 +4,13 @@ final class DeviceListingSpy: DeviceListing {
     var emissions: [[DeviceRowModel]] = []
     var emissionsForCriteria: ((String, DeviceFilterOption) -> [[DeviceRowModel]])?
     var refreshError: Error?
+    var refreshHandler: (() async throws -> Void)?
     private(set) var observedCriteria: [DashboardViewModel.Criteria] = []
     var deleteError: Error?
     var favoriteError: Error?
     var deleteResult: WriteResult = .synced
     var summaries: [SyncSummaryModel] = []
+    var totals: [Int] = []
     private(set) var retryCalls: [String] = []
     private(set) var discardCalls: [String] = []
     private(set) var deleteCalls: [(id: String, kind: DeviceKind)] = []
@@ -35,6 +37,14 @@ final class DeviceListingSpy: DeviceListing {
         return deleteResult
     }
 
+    func observeTotalCount() -> AsyncStream<Int> {
+        let totals = totals
+        return AsyncStream { continuation in
+            totals.forEach { continuation.yield($0) }
+            continuation.finish()
+        }
+    }
+
     func observeSyncSummary() -> AsyncStream<SyncSummaryModel> {
         let summaries = summaries
         return AsyncStream { continuation in
@@ -53,6 +63,7 @@ final class DeviceListingSpy: DeviceListing {
 
     func refresh() async throws {
         refreshCallCount += 1
+        if let refreshHandler { try await refreshHandler() }
         if let refreshError { throw refreshError }
     }
 }
