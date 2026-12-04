@@ -7,6 +7,8 @@ class DeviceFormServiceFake : DeviceFormService {
     var createError: Throwable? = null
     var loadResult: Result<DeviceFormInput> = Result.success(DeviceFormInput())
     var updateError: Throwable? = null
+    var loadCalls = 0
+        private set
     var result = WriteOutcome.SYNCED
     val createdInputs = mutableListOf<DeviceFormInput>()
     val updates = mutableListOf<Pair<String, DeviceFormInput>>()
@@ -19,7 +21,10 @@ class DeviceFormServiceFake : DeviceFormService {
         return result
     }
 
-    override suspend fun load(id: String): DeviceFormInput = loadResult.getOrThrow()
+    override suspend fun load(id: String): DeviceFormInput {
+        loadCalls += 1
+        return loadResult.getOrThrow()
+    }
 
     override suspend fun update(
         id: String,
