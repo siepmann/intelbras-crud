@@ -6,7 +6,7 @@ App de gerenciamento de dispositivos (centrais de alarme e câmeras) do case té
 A lógica de negócio, a rede e o banco local ficam em **Kotlin Multiplatform**; a interface do iOS é **SwiftUI nativa** e a do Android é **Jetpack Compose**.
 
 - **iOS:** completo (listar, buscar, filtrar, favoritar, criar, editar, excluir, detalhes e fila offline).
-- **Android:** mesmas telas e fluxos do iOS (dashboard, formulário, detalhes, feedback e indicadores offline), com testes unitários e de snapshot (Roborazzi).
+- **Android:** mesmas telas e fluxos do iOS (dashboard, formulário, detalhes, feedback e indicadores offline), com testes unitários e de snapshot (Roborazzi). Validado em aparelho físico.
 
 ## Setup
 
@@ -70,8 +70,8 @@ androidApp/          Jetpack Compose
 
 ```mermaid
 flowchart LR
-    View[SwiftUI View] --> VM[ViewModel]
-    VM --> Service[Adaptadores Swift]
+    View[SwiftUI / Compose] --> VM[ViewModel]
+    VM --> Service[Adaptadores da plataforma]
     Service --> Repo[DeviceRepository - Kotlin]
     Repo --> DB[(Room)]
     Repo --> API[Ktor / API]
@@ -79,14 +79,16 @@ flowchart LR
     Sync --> API
 ```
 
-- **MVVM-C no iOS.** Cada tela tem uma `View` sem lógica e um `ViewModel`. O `AppCoordinator` cuida da
-  navegação e injeta as dependências por construtor.
-- **O banco local é a fonte de verdade.** As telas observam o Room (`Flow`, exposto ao Swift como `AsyncStream`
-  pelo SKIE). A API só alimenta o banco (`refresh`) e recebe as escritas.
+- **MVVM-C nas duas plataformas.** Cada tela tem uma view sem lógica e um `ViewModel`. O `AppCoordinator` cuida
+  da navegação e injeta as dependências por construtor.
+- **O banco local é a fonte de verdade.** As telas observam o Room por `Flow`. No iOS, o SKIE expõe o `Flow`
+  como `AsyncSequence`, e os adaptadores Swift o convertem em `AsyncStream` com os modelos da UI. A API só
+  alimenta o banco (`refresh`) e recebe as escritas.
 - **Regras compartilhadas.** Validação (`DeviceValidator`), tratamento de erros e sincronização existem uma
-  vez, no Kotlin. Os textos ficam em cada plataforma (`UI/Strings.swift`); o módulo compartilhado expõe só
+  vez, no Kotlin. Os textos ficam em cada plataforma (`UI/Strings.swift` no iOS, `res/values/strings.xml` no Android); o módulo compartilhado expõe só
   erros tipados.
-- **Adaptadores finos** isolam o Swift do Kotlin e são trocados por *spies* nos testes.
+- **Adaptadores finos** isolam os ViewModels do módulo compartilhado e são trocados por *spies* (iOS) ou *fakes*
+  (Android) nos testes.
 
 ## Como os favoritos sobrevivem à sincronização
 
@@ -99,19 +101,30 @@ Favorito é um dado **só local**: a API não tem esse campo.
   `replaceKeepingFavorite` troca o `id` copiando o favorito.
 - Linhas com escrita pendente não são sobrescritas pelo `refresh`.
 
+## Busca e dados digitados
+
+- Nome, serial e usuário são aparados, e o MAC é salvo e enviado sem separadores, em maiúsculas.
+- A busca encontra o MAC digitado com ou sem `:` e `-`.
+
 ## Fila offline
 
-Escritas (criar, editar, excluir) tentam a API primeiro; se falharem **por rede**, entram numa fila.
+Escritas (criar, editar, excluir) tentam a API primeiro; se falharem **por falta de rede**, entram numa fila. Outros
+erros, inclusive tempo esgotado, aparecem na hora e nada é salvo: o servidor pode ter recebido o pedido.
 
 - A UI atualiza na hora e marca o item como **pendente**.
 - Há uma operação por dispositivo, sem *payload*: o conteúdo é lido da linha do banco. Edições seguidas viram
-  um só envio.
-- O `PendingOperationSyncer` envia em ordem quando a conexão volta e na abertura do app com rede.
+  um só envio, inclusive as feitas enquanto o envio está em andamento.
+- O `PendingOperationSyncer` envia em ordem na abertura do app com rede, quando a conexão volta e logo após uma
+  escrita enfileirada se houver rede.
 - Ao voltar ao dashboard ou recuperar a conexão, a lista é atualizada e o aviso de dados desatualizados some.
 - **Limitação do simulador iOS:** o monitor de rede percebe a queda, mas não o retorno. Nele a fila só é enviada
   ao reabrir o app.
-- Sem rede ou com token recusado, a rodada para sem perder nada. Até 3 tentativas por operação.
-- Conflito (`409`) e outras recusas viram **falha**; o usuário escolhe **tentar novamente** ou **descartar**.
+- Sem rede, com tempo esgotado ou token recusado, a rodada para sem perder nada. Outros erros inesperados têm até
+  3 tentativas.
+- Numa criação ou edição, conflito (`409`) e outras recusas viram **falha**; o usuário escolhe **tentar
+  novamente** ou **descartar**. Uma exclusão recusada é abandonada, e o dispositivo volta à lista.
+- Descartar uma criação remove o dispositivo. Descartar uma edição traz os dados do servidor na próxima
+  atualização com rede; até lá, o texto local continua na tela.
 - Excluir algo que já não existe (`404`) conta como concluído.
 - O dashboard mostra o total de dispositivos e os contadores de pendentes e falhas.
 
@@ -137,6 +150,7 @@ Versões em `gradle/libs.versions.toml`.
 ./gradlew :androidApp:testDebugUnitTest
 ./gradlew :androidApp:verifyRoborazziDebug
 ./gradlew :shared:ktlintCheck :shared:detekt
+./gradlew :androidApp:ktlintCheck :androidApp:detekt
 cd iosApp && swiftlint lint --strict
 ```
 
@@ -160,10 +174,12 @@ Testes do iOS: rode o esquema `iosApp` (⌘U) no Xcode, em um **iPhone 17**.
 GitFlow simplificado: `master` é a versão estável e `develop` a integração. Features saem de `develop` em
 `feature/<nome>` (correções em `fix/<nome>`) e voltam por Pull Request.
 
-Todo PR para `develop` ou `master` roda `.github/workflows/ci.yml`:
+Todo PR para `develop`, `master` ou `epic/**` roda `.github/workflows/ci.yml`, que executa só os jobs afetados
+pelos arquivos alterados:
 
 - **Shared:** ktlint, detekt e testes do módulo compartilhado.
 - **iOS:** SwiftLint e a suíte do app, incluindo snapshots, no simulador do iPhone 17.
+- **Android:** ktlint, detekt, testes unitários e verificação dos snapshots.
 
 ## Trade-offs
 
@@ -176,7 +192,9 @@ Todo PR para `develop` ou `master` roda `.github/workflows/ci.yml`:
   case, não a milhares de itens.
 - **Segredos fora do repositório.** Exige um passo manual de setup.
 - **Senhas em texto no banco local.** O app precisa reenviá-las ao editar e sincronizar; o banco está no
-  *sandbox* do app, mas não é criptografado.
+  *sandbox* do app e fora do backup, mas não é criptografado.
+- **Token embutido no app.** Fica fora do repositório, mas vai no binário e pode ser extraído. Em produção, o
+  app falaria com um backend que guarda o token.
 - **Sem modo escuro.** Removido para manter o escopo.
 - **Snapshots presos a um simulador.** Protegem contra regressões visuais, mas podem exigir regravação quando
   o iOS mudar.
@@ -184,11 +202,14 @@ Todo PR para `develop` ou `master` roda `.github/workflows/ci.yml`:
 ## Pendências
 
 - **iOS sem validação em aparelho:** o app iOS não foi testado em dispositivo físico.
-- **Android sem validação em aparelho:** o coordinator tem testes, mas a composição na `MainActivity` (Koin e
-  clipboard) e a navegação real não foram exercitadas manualmente em emulador.
 - **Conflito `409`:** coberto por testes com servidor simulado, mas não verificado no servidor real.
 - **Cobertura:** o CI só roda os testes e não gera relatório de cobertura, então não há número nem mínimo
   exigido no PR. A composição do app (`IntelbrasDevicesApp`, `RootView`) e os adaptadores Kotlin ↔ Swift
   (`SharedDeviceListing`, `FormService`, `DetailsService`) não têm teste unitário: testá-los exigiria um fake do
   repositório em Kotlin, e hoje só são exercitados manualmente no app.
 - **Localização:** textos em português, sem catálogo `.xcstrings`; plurais tratados em código.
+
+## Licenças
+
+A fonte **Open Sans** é distribuída sob a SIL Open Font License 1.1, em
+[licenses/OpenSans-OFL.txt](licenses/OpenSans-OFL.txt).
