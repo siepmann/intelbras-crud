@@ -146,4 +146,20 @@ class DeviceDaoTest {
             assertEquals(emptyList(), filtered("garagem", DeviceType.VIDEO, onlyFavorites = true))
             assertEquals(emptyList(), filtered("sala", DeviceType.ALARM, onlyFavorites = true))
         }
+
+    @Test
+    fun macIsFoundWithOrWithoutSeparators() =
+        runTest {
+            dao.replaceServerSnapshot(
+                listOf(
+                    DeviceEntity("1", DeviceType.ALARM, "Casa", macAddress = "AABBCCDDEEFF", password = "1234"),
+                    DeviceEntity("2", DeviceType.VIDEO, "Camera", serial = "SN-998", password = "pw"),
+                ),
+            )
+
+            assertEquals(listOf("1"), filtered(query = "aa:bb:cc"))
+            assertEquals(listOf("1"), filtered(query = "CC-DD"))
+            assertEquals(listOf("1"), filtered(query = "bbccdd"))
+            assertEquals(listOf("2"), filtered(query = "-"))
+        }
 }

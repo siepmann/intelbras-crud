@@ -11,7 +11,7 @@ interface DeviceDao {
     fun observeAll(): Flow<List<DeviceEntity>>
 
     /**
-     * Busca por nome, MAC ou serial (sem diferenciar maiúsculas), com filtro opcional
+     * Busca por nome, MAC (com ou sem separadores) ou serial, sem diferenciar maiúsculas, com filtro opcional
      * de tipo (`null` = todos) e de favoritos.
      */
     @Query(
@@ -19,7 +19,10 @@ interface DeviceDao {
         SELECT * FROM devices
         WHERE (name LIKE '%' || :query || '%'
             OR mac_address LIKE '%' || :query || '%'
-            OR serial LIKE '%' || :query || '%')
+            OR serial LIKE '%' || :query || '%'
+            OR (REPLACE(REPLACE(:query, ':', ''), '-', '') != ''
+                AND REPLACE(REPLACE(mac_address, ':', ''), '-', '')
+                    LIKE '%' || REPLACE(REPLACE(:query, ':', ''), '-', '') || '%'))
           AND (:type IS NULL OR type = :type)
           AND (:onlyFavorites = 0 OR is_favorite = 1)
         ORDER BY name COLLATE NOCASE
