@@ -7,6 +7,7 @@ final class DeviceFormViewModel: ObservableObject {
 
     @Published var input = DeviceFormInput() {
         didSet {
+            clearFieldsIfKindChanged(from: oldValue)
             limitPassword()
             clearEditedErrors(from: oldValue)
         }
@@ -136,6 +137,11 @@ final class DeviceFormViewModel: ObservableObject {
         if old.serial != input.serial { issues[.serial] = nil }
         if old.username != input.username { issues[.username] = nil }
         if old.password != input.password { issues[.password] = nil }
+    }
+
+    private func clearFieldsIfKindChanged(from old: DeviceFormInput) {
+        guard !isEditing, old.kind != input.kind else { return }
+        input = DeviceFormInput(kind: input.kind)
     }
 }
 

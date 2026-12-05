@@ -133,6 +133,28 @@ struct DeviceFormViewModelTests {
         #expect(sut.errorMessage(for: .password) == "A senha deve ter 4 ou 6 dígitos")
     }
 
+    @Test func changeKind_shouldClearAllFields() async {
+        // Given
+        let sut = DeviceFormViewModel(service: spy)
+
+        // When
+        sut.input.kind = .video
+        sut.input.password = "12a3-4567890"
+        sut.input.name = "Sala"
+        sut.input.macAddress = "AABBCCDDEEFF"
+        sut.input.serial = "12h3vmn123"
+        sut.input.username = "admin"
+
+        sut.input.kind = .alarm
+
+        // Then
+        #expect(sut.input.password.isEmpty)
+        #expect(sut.input.name.isEmpty)
+        #expect(sut.input.macAddress.isEmpty)
+        #expect(sut.input.serial.isEmpty)
+        #expect(sut.input.username.isEmpty)
+    }
+
     @Test func changingKind_shouldClearErrors() async {
         // Given
         spy.validationResult = [.name: .required]
