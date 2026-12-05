@@ -8,16 +8,23 @@ object DeviceValidator {
     private val alarmPasswordPattern = Regex("^(\\d{4}|\\d{6})$")
 
     fun validate(draft: DeviceDraft): ValidationResult {
+        val normalized = normalize(draft)
         val errors = mutableListOf<FieldError>()
-        if (draft.name.isBlank()) errors += FieldError(DeviceField.NAME, FieldIssue.REQUIRED)
-
-        val normalized =
-            when (draft) {
-                is DeviceDraft.Alarm -> validateAlarm(draft, errors)
-                is DeviceDraft.Video -> validateVideo(draft, errors)
-            }
+        if (normalized.name.isEmpty()) errors += FieldError(DeviceField.NAME, FieldIssue.REQUIRED)
+        when (normalized) {
+            is DeviceDraft.Alarm -> validateAlarm(normalized, errors)
+            is DeviceDraft.Video -> validateVideo(normalized, errors)
+        }
         return if (errors.isEmpty()) ValidationResult.Valid(normalized) else ValidationResult.Invalid(errors)
     }
+
+    /** Apara os textos e padroniza o MAC; é a forma enviada à API e salva no aparelho. A senha não muda. */
+    fun normalize(draft: DeviceDraft): DeviceDraft =
+        when (draft) {
+            is DeviceDraft.Alarm -> draft.copy(name = draft.name.trim(), macAddress = normalizeMac(draft.macAddress))
+            is DeviceDraft.Video ->
+                draft.copy(name = draft.name.trim(), serial = draft.serial.trim(), username = draft.username.trim())
+        }
 
     /** Remove `:` e `-` e deixa em maiúsculas (formato esperado pela API). */
     fun normalizeMac(raw: String): String = raw.trim().replace(macSeparators, "").uppercase()
@@ -31,35 +38,29 @@ object DeviceValidator {
     private fun validateAlarm(
         draft: DeviceDraft.Alarm,
         errors: MutableList<FieldError>,
-    ): DeviceDraft {
-        val mac = normalizeMac(draft.macAddress)
+    ) {
         when {
-            mac.isEmpty() -> errors += FieldError(DeviceField.MAC_ADDRESS, FieldIssue.REQUIRED)
-            !macPattern.matches(mac) -> errors += FieldError(DeviceField.MAC_ADDRESS, FieldIssue.INVALID_MAC)
+            draft.macAddress.isEmpty() -> errors += FieldError(DeviceField.MAC_ADDRESS, FieldIssue.REQUIRED)
+            !macPattern.matches(draft.macAddress) ->
+                errors += FieldError(DeviceField.MAC_ADDRESS, FieldIssue.INVALID_MAC)
         }
         when {
             draft.password.isEmpty() -> errors += FieldError(DeviceField.PASSWORD, FieldIssue.REQUIRED)
             !alarmPasswordPattern.matches(draft.password) ->
                 errors += FieldError(DeviceField.PASSWORD, FieldIssue.INVALID_PASSWORD)
         }
-        return draft.copy(name = draft.name.trim(), macAddress = mac)
     }
 
     private fun validateVideo(
         draft: DeviceDraft.Video,
         errors: MutableList<FieldError>,
-    ): DeviceDraft {
-        val serial = draft.serial.trim()
+    ) {
         when {
-            serial.isEmpty() -> errors += FieldError(DeviceField.SERIAL, FieldIssue.REQUIRED)
-            serial.length != SERIAL_LENGTH -> errors += FieldError(DeviceField.SERIAL, FieldIssue.INVALID_SERIAL)
+            draft.serial.isEmpty() -> errors += FieldError(DeviceField.SERIAL, FieldIssue.REQUIRED)
+            draft.serial.length != SERIAL_LENGTH ->
+                errors += FieldError(DeviceField.SERIAL, FieldIssue.INVALID_SERIAL)
         }
-        if (draft.username.isBlank()) errors += FieldError(DeviceField.USERNAME, FieldIssue.REQUIRED)
+        if (draft.username.isEmpty()) errors += FieldError(DeviceField.USERNAME, FieldIssue.REQUIRED)
         if (draft.password.isEmpty()) errors += FieldError(DeviceField.PASSWORD, FieldIssue.REQUIRED)
-        return draft.copy(
-            name = draft.name.trim(),
-            serial = serial,
-            username = draft.username.trim(),
-        )
     }
 }

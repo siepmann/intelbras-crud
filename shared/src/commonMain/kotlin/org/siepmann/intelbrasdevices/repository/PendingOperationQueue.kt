@@ -1,5 +1,10 @@
 package org.siepmann.intelbrasdevices.repository
 
+import kotlinx.coroutines.channels.BufferOverflow
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import org.siepmann.intelbrasdevices.models.DeviceType
 import org.siepmann.intelbrasdevices.repository.local.OperationKind
 import org.siepmann.intelbrasdevices.repository.local.PendingOperationDao
@@ -17,6 +22,20 @@ class PendingOperationQueue(
     private val dao: PendingOperationDao,
     private val now: () -> Long = { Clock.System.now().toEpochMilliseconds() },
 ) {
+    private val mutex = Mutex()
+    private val requests =
+        MutableSharedFlow<Unit>(extraBufferCapacity = 1, onBufferOverflow = BufferOverflow.DROP_OLDEST)
+
+    /** Pedidos para enviar a fila agora, sem esperar a próxima volta da conexão. */
+    val sendRequests: Flow<Unit> = requests
+
+    fun requestSend() {
+        requests.tryEmit(Unit)
+    }
+
+    /** Impede que o envio leia ou reconcilie um dispositivo no meio de uma escrita local (fila e linha). */
+    suspend fun <T> atomically(block: suspend () -> T): T = mutex.withLock { block() }
+
     suspend fun hasPending(deviceId: String): Boolean = dao.findByDevice(deviceId).isNotEmpty()
 
     suspend fun enqueueCreate(

@@ -6,6 +6,7 @@ import io.ktor.client.request.HttpRequestData
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpMethod
 import io.ktor.http.HttpStatusCode
+import io.ktor.http.content.TextContent
 import io.ktor.http.headersOf
 import kotlinx.coroutines.test.runTest
 import org.siepmann.intelbrasdevices.di.ApiConfig
@@ -29,6 +30,8 @@ class DeviceRepositoryWriteTest {
     private val alarmEntity =
         DeviceEntity("a1", DeviceType.ALARM, "Casa", macAddress = "AABBCCDDEEFF", password = "1234")
     private val alarmJson = """{"id":"a1","name":"Casa novo","macAddress":"AABBCCDDEEFF","password":"1234"}"""
+
+    private val normalizedBody = """{"name":"Casa novo","macAddress":"AABBCCDDEEFF","password":"1234"}"""
 
     private fun makeSUT(
         dao: FakeDeviceDao,
@@ -162,5 +165,23 @@ class DeviceRepositoryWriteTest {
 
             assertTrue(requests.isEmpty())
             assertTrue(dao.devices.single().isFavorite)
+        }
+
+    @Test
+    fun createSendsNormalizedData() =
+        runTest {
+            makeSUT(FakeDeviceDao()).create(DeviceDraft.Alarm("  Casa novo ", "aa:bb:cc:dd:ee:ff", "1234"))
+
+            assertEquals(normalizedBody, (requests.single().body as TextContent).text)
+        }
+
+    @Test
+    fun updateSendsNormalizedData() =
+        runTest {
+            val sut = makeSUT(FakeDeviceDao(listOf(alarmEntity)))
+
+            sut.update("a1", DeviceDraft.Alarm(" Casa novo", "aa-bb-cc-dd-ee-ff", "1234"))
+
+            assertEquals(normalizedBody, (requests.single().body as TextContent).text)
         }
 }

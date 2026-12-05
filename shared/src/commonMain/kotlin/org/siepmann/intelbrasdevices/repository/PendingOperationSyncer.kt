@@ -3,9 +3,11 @@ package org.siepmann.intelbrasdevices.repository
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.withIndex
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -41,8 +43,12 @@ class PendingOperationSyncer(
         if (job?.isActive == true) return
         job =
             scope.launch {
+                val online = MutableStateFlow(false)
+                // Escritas enfileiradas com rede (item que já tinha pendência, correção de falha) saem na hora.
+                launch { queue.sendRequests.collect { if (online.value) syncNow() } }
                 monitor.isOnline
                     .distinctUntilChanged()
+                    .onEach { online.value = it }
                     .withIndex()
                     .filter { it.value }
                     .collect { (index, _) ->
@@ -124,18 +130,32 @@ class PendingOperationSyncer(
         operation: PendingOperationEntity,
         send: suspend (DeviceDraft) -> DeviceEntity,
     ): Step {
-        val sent = devices.findById(operation.deviceId) ?: return skip(operation)
+        val sent = queue.atomically { devices.findById(operation.deviceId) } ?: return skip(operation)
         val server = safeApiCall { send(sent.toDraft()) }
-        // O usuário pode ter mexido no dispositivo enquanto a chamada estava no ar.
-        when (val current = devices.findById(sent.id)) {
-            null -> if (operation.kind == OperationKind.CREATE) queue.enqueueDelete(server.id, sent.type)
-            else ->
-                if (current.sameContentAs(sent)) {
-                    devices.replaceKeepingFavorite(sent.id, server)
-                } else {
-                    devices.replaceKeepingFavorite(sent.id, current.copy(id = server.id))
-                    queue.enqueueUpdate(server.id, sent.type)
+        return queue.atomically { reconcile(operation, sent, server) }
+    }
+
+    /** O usuário pode ter mexido no dispositivo enquanto a chamada estava no ar. */
+    private suspend fun reconcile(
+        operation: PendingOperationEntity,
+        sent: DeviceEntity,
+        server: DeviceEntity,
+    ): Step {
+        val current = devices.findById(sent.id)
+        when {
+            current == null ->
+                if (operation.kind == OperationKind.CREATE) {
+                    queue.enqueueDelete(server.id, sent.type)
+                    queue.requestSend()
                 }
+            current.sameContentAs(sent) -> devices.replaceKeepingFavorite(sent.id, server)
+            // Editado durante o envio: a própria operação continua na fila e leva os dados novos.
+            operation.kind == OperationKind.UPDATE -> return Step.SKIPPED
+            else -> {
+                devices.replaceKeepingFavorite(sent.id, current.copy(id = server.id))
+                queue.enqueueUpdate(server.id, sent.type)
+                queue.requestSend()
+            }
         }
         return finish(operation)
     }

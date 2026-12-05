@@ -12,6 +12,7 @@ import org.siepmann.intelbrasdevices.models.DeviceError
 import org.siepmann.intelbrasdevices.models.DeviceField
 import org.siepmann.intelbrasdevices.models.DeviceFilter
 import org.siepmann.intelbrasdevices.models.DeviceType
+import org.siepmann.intelbrasdevices.models.DeviceValidator
 import org.siepmann.intelbrasdevices.repository.local.DeviceDao
 import org.siepmann.intelbrasdevices.repository.local.DeviceEntity
 import org.siepmann.intelbrasdevices.repository.remote.DeviceApi
@@ -59,7 +60,9 @@ class LocalFirstDeviceRepository(
             }
         }
 
-    override suspend fun create(draft: DeviceDraft): WriteOutcome =
+    override suspend fun create(draft: DeviceDraft): WriteOutcome = createNormalized(DeviceValidator.normalize(draft))
+
+    private suspend fun createNormalized(draft: DeviceDraft): WriteOutcome =
         try {
             val entity =
                 remoteWrite(draft.type) {
@@ -74,12 +77,20 @@ class LocalFirstDeviceRepository(
             // Cria com id local; ao sincronizar, o id do servidor o substitui. Fila primeiro: uma operação
             // sem linha é descartável, uma linha pendente sem operação ficaria presa para sempre.
             val id = LOCAL_ID_PREFIX + idGenerator()
-            queue.enqueueCreate(id, draft.type)
-            dao.insert(draft.toLocalEntity(id))
+            queue.atomically {
+                queue.enqueueCreate(id, draft.type)
+                dao.insert(draft.toLocalEntity(id))
+            }
+            queue.requestSend()
             WriteOutcome.QUEUED
         }
 
     override suspend fun update(
+        id: String,
+        draft: DeviceDraft,
+    ): WriteOutcome = updateNormalized(id, DeviceValidator.normalize(draft))
+
+    private suspend fun updateNormalized(
         id: String,
         draft: DeviceDraft,
     ): WriteOutcome {
@@ -98,9 +109,12 @@ class LocalFirstDeviceRepository(
                 // Segue para a fila.
             }
         }
-        queue.enqueueUpdate(id, draft.type)
         val local = draft.toLocalEntity(id)
-        dao.updateLocal(id, local.name, local.macAddress, local.serial, local.username, local.password)
+        queue.atomically {
+            queue.enqueueUpdate(id, draft.type)
+            dao.updateLocal(id, local.name, local.macAddress, local.serial, local.username, local.password)
+        }
+        queue.requestSend()
         return WriteOutcome.QUEUED
     }
 
@@ -123,8 +137,11 @@ class LocalFirstDeviceRepository(
                 // Segue para a fila.
             }
         }
-        val needsSync = queue.enqueueDelete(id, type)
-        dao.delete(id)
+        val needsSync =
+            queue.atomically {
+                queue.enqueueDelete(id, type).also { dao.delete(id) }
+            }
+        if (needsSync) queue.requestSend()
         return if (needsSync) WriteOutcome.QUEUED else WriteOutcome.SYNCED
     }
 

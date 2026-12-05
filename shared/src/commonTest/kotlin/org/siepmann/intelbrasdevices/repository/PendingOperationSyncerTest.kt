@@ -37,6 +37,7 @@ class PendingOperationSyncerTest {
     private val online = MutableStateFlow(false)
     private val requests = mutableListOf<String>()
     private val repository = RefreshCounter()
+    private val queue = PendingOperationQueue(operations) { 1L }
     private val alarmJson = """{"id":"srv1","name":"Casa","macAddress":"AABBCCDDEEFF","password":"1234"}"""
 
     private class RefreshCounter : DeviceRepository {
@@ -89,9 +90,7 @@ class PendingOperationSyncerTest {
             api,
             dao,
             operations,
-            PendingOperationQueue(operations) {
-                1L
-            },
+            queue,
             monitor,
             repository,
             scope,
@@ -382,5 +381,57 @@ class PendingOperationSyncerTest {
 
             assertEquals(0, signals)
             collector.cancel()
+        }
+
+    @Test
+    fun editMadeWhileUpdateWasInFlightStaysQueued() =
+        runTest {
+            val row = local.copy(id = "srv1")
+            dao.insert(row)
+            enqueue(OperationKind.UPDATE, "srv1")
+            val sut =
+                makeSUT {
+                    dao.insert(row.copy(name = "Editada"))
+                    respondJson(alarmJson)
+                }
+
+            val report = sut.syncNow()
+
+            assertEquals(SyncReport(synced = 0, failed = 0), report)
+            assertEquals("Editada", dao.devices.single().name)
+            assertEquals(SyncState.PENDING, dao.devices.single().syncState)
+            assertEquals(listOf("srv1"), operations.operations.map { it.deviceId })
+        }
+
+    @Test
+    fun writeQueuedWhileOnlineIsSentRightAway() =
+        runTest {
+            online.value = true
+            val sut = makeSUT(kotlinx.coroutines.CoroutineScope(UnconfinedTestDispatcher(testScheduler)))
+            sut.start()
+            dao.insert(local)
+            enqueue(OperationKind.CREATE, "local-1")
+
+            queue.requestSend()
+            // O MockEngine roda fora do dispatcher de teste.
+            withContext(Dispatchers.Default) {
+                withTimeout(5_000) { while (operations.operations.isNotEmpty()) delay(10) }
+            }
+
+            assertEquals(listOf("POST /alarm-centrals"), requests)
+        }
+
+    @Test
+    fun writeQueuedWhileOfflineWaitsForTheConnection() =
+        runTest {
+            val sut = makeSUT(kotlinx.coroutines.CoroutineScope(UnconfinedTestDispatcher(testScheduler)))
+            sut.start()
+            dao.insert(local)
+            enqueue(OperationKind.CREATE, "local-1")
+
+            queue.requestSend()
+
+            assertTrue(requests.isEmpty())
+            assertEquals(1, operations.operations.size)
         }
 }
