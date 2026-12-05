@@ -15,7 +15,7 @@ kotlin {
         iosSimulatorArm64(),
     ).forEach { iosTarget ->
         iosTarget.binaries.framework {
-            baseName = "SharedLogic"
+            baseName = "Shared"
             isStatic = true
         }
     }

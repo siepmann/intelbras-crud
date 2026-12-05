@@ -1,5 +1,5 @@
 import Foundation
-import SharedLogic
+import Shared
 
 /// Contrato entre o formulário e o módulo compartilhado; permite trocar o repositório por um spy nos testes.
 protocol DeviceFormService {
@@ -12,7 +12,7 @@ protocol DeviceFormService {
 struct SharedDeviceFormService: DeviceFormService {
     private let repository: DeviceRepository
 
-    init(repository: DeviceRepository = SharedLogicIosKt.sharedDeviceRepository()) {
+    init(repository: DeviceRepository = SharedIosKt.sharedDeviceRepository()) {
         self.repository = repository
     }
 

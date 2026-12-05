@@ -1,4 +1,4 @@
-import SharedLogic
+import Shared
 import SwiftUI
 
 @main
@@ -14,7 +14,7 @@ struct IntelbrasDevicesApp: App {
         #else
         let logRequests = false
         #endif
-        SharedLogicIosKt.startSharedLogic(
+        SharedIosKt.startShared(
             baseUrl: configuration.apiBaseURL,
             token: configuration.apiToken,
             logRequests: logRequests

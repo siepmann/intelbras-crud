@@ -1,4 +1,4 @@
-import SharedLogic
+import Shared
 
 /// Contrato entre a tela de informações e o módulo compartilhado; `nil` significa dispositivo inexistente.
 protocol DeviceDetailsService {
@@ -8,7 +8,7 @@ protocol DeviceDetailsService {
 struct SharedDeviceDetailsService: DeviceDetailsService {
     private let repository: DeviceRepository
 
-    init(repository: DeviceRepository = SharedLogicIosKt.sharedDeviceRepository()) {
+    init(repository: DeviceRepository = SharedIosKt.sharedDeviceRepository()) {
         self.repository = repository
     }
 

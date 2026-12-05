@@ -6,7 +6,7 @@ import org.siepmann.intelbrasdevices.repository.DeviceRepository
 import org.siepmann.intelbrasdevices.repository.OfflineSync
 
 /** Ponto de entrada para o Swift: inicia o Koin com a configuração lida do Info.plist. */
-fun startSharedLogic(
+fun startShared(
     baseUrl: String,
     token: String,
     logRequests: Boolean,

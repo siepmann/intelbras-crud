@@ -1,5 +1,5 @@
 import Foundation
-import SharedLogic
+import Shared
 
 /// Traduz os erros do módulo compartilhado para mensagens em português.
 enum UserMessage {

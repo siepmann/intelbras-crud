@@ -1,4 +1,4 @@
-import SharedLogic
+import Shared
 import Testing
 
 @testable import IntelbrasDevices

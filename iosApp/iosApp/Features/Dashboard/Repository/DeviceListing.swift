@@ -1,4 +1,4 @@
-import SharedLogic
+import Shared
 
 /// Contrato entre o ViewModel e o módulo compartilhado; permite trocar o repositório por um spy nos testes.
 protocol DeviceListing {
@@ -27,8 +27,8 @@ struct SharedDeviceListing: DeviceListing {
     private let offlineSync: OfflineSync
 
     init(
-        repository: DeviceRepository = SharedLogicIosKt.sharedDeviceRepository(),
-        offlineSync: OfflineSync = SharedLogicIosKt.sharedOfflineSync()
+        repository: DeviceRepository = SharedIosKt.sharedDeviceRepository(),
+        offlineSync: OfflineSync = SharedIosKt.sharedOfflineSync()
     ) {
         self.repository = repository
         self.offlineSync = offlineSync
