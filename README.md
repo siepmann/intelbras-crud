@@ -22,7 +22,7 @@ A lógica de negócio, a rede e o banco local ficam em **Kotlin Multiplatform**;
 
 O token **não é versionado**; a URL padrão já está no projeto.
 
-- **iOS:** copie `iosApp/Configuration/Secrets.xcconfig.example` para `iosApp/Configuration/Secrets.xcconfig`
+- **iOS:** copie `iosApp/Config/Secrets.xcconfig.example` para `iosApp/Config/Secrets.xcconfig`
   (ignorado pelo git) e preencha `API_TOKEN`.
 - **Android:** copie as linhas de `local.properties.example` para `local.properties` (ignorado pelo git).
 
@@ -49,19 +49,23 @@ Se o app foi instalado antes com outro esquema de banco, apague-o do simulador.
 ## Arquitetura
 
 ```
-sharedLogic/         Kotlin Multiplatform (Android + iOS)
-  domain/            Modelos, contratos (DeviceRepository, OfflineSync) e DeviceValidator
-  data/              LocalFirstDeviceRepository, fila offline e sincronizador
-  data/local/        Room (SQLite): entidades e DAOs
-  data/remote/       Ktor: API, DTOs, cliente HTTP e tradução de erros
-  di/                Koin
-iosApp/              SwiftUI nativo
-  Features/          Dashboard, DeviceForm e DeviceDetails (View + ViewModel + serviço)
-  UI/                Componentes, tema e Strings (textos)
+shared/              Kotlin Multiplatform (Android + iOS)
+  models/            Modelos, erros e DeviceValidator
+  repository/        Contratos (DeviceRepository, OfflineSync), repositório local-first, fila offline e sincronizador
+    local/           Room (SQLite): entidades e DAOs
+    remote/          Ktor: API, DTOs, cliente HTTP e tradução de erros
+  di/                Koin e configuração da API
+iosApp/iosApp/       SwiftUI nativo
+  App/               Ponto de entrada e configuração
+  Coordinator/       AppCoordinator (navegação) e RootView
+  Features/          Dashboard, DeviceForm e DeviceDetails
+    <feature>/       Views, ViewModel e Repository (adaptador do Kotlin)
+  UI/                Componentes, feedback, tema e Strings (textos)
 androidApp/          Jetpack Compose
-  app/               AppCoordinator (navegação) e RootView
-  features/          Dashboard, form e details (Screen + ViewModel + serviço)
-  ui/                Componentes, tema e feedback; textos em res/values/strings.xml
+  coordinator/       AppCoordinator (navegação) e RootView
+  features/          dashboard, form e details
+    <feature>/       view, viewmodel e repository (adaptador do Kotlin)
+  ui/                Componentes, feedback e tema; textos em res/values/strings.xml
 ```
 
 ```mermaid
@@ -129,10 +133,10 @@ Versões em `gradle/libs.versions.toml`.
 ## Testes e qualidade
 
 ```
-./gradlew :sharedLogic:iosSimulatorArm64Test
+./gradlew :shared:iosSimulatorArm64Test
 ./gradlew :androidApp:testDebugUnitTest
 ./gradlew :androidApp:verifyRoborazziDebug
-./gradlew :sharedLogic:ktlintCheck :sharedLogic:detekt
+./gradlew :shared:ktlintCheck :shared:detekt
 cd iosApp && swiftlint lint --strict
 ```
 

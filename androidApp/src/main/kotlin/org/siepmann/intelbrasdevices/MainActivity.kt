@@ -11,13 +11,13 @@ import androidx.activity.viewModels
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import org.koin.core.context.GlobalContext
-import org.siepmann.intelbrasdevices.app.AppCoordinator
-import org.siepmann.intelbrasdevices.app.RootView
-import org.siepmann.intelbrasdevices.domain.DeviceRepository
-import org.siepmann.intelbrasdevices.domain.OfflineSync
-import org.siepmann.intelbrasdevices.features.dashboard.SharedDeviceListing
-import org.siepmann.intelbrasdevices.features.details.SharedDeviceDetailsService
-import org.siepmann.intelbrasdevices.features.form.SharedDeviceFormService
+import org.siepmann.intelbrasdevices.coordinator.AppCoordinator
+import org.siepmann.intelbrasdevices.coordinator.RootView
+import org.siepmann.intelbrasdevices.features.dashboard.repository.SharedDeviceListing
+import org.siepmann.intelbrasdevices.features.details.repository.SharedDeviceDetailsService
+import org.siepmann.intelbrasdevices.features.form.repository.SharedDeviceFormService
+import org.siepmann.intelbrasdevices.repository.DeviceRepository
+import org.siepmann.intelbrasdevices.repository.OfflineSync
 import org.siepmann.intelbrasdevices.ui.feedback.ContextTexts
 
 class MainActivity : ComponentActivity() {

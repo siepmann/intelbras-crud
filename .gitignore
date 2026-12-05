@@ -5,7 +5,7 @@
 xcuserdata
 !src/**/build/
 local.properties
-iosApp/Configuration/Secrets.xcconfig
+iosApp/Config/Secrets.xcconfig
 .idea
 .DS_Store
 captures

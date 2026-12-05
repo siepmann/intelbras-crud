@@ -3,9 +3,9 @@ package org.siepmann.intelbrasdevices
 import android.app.Application
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.context.GlobalContext
-import org.siepmann.intelbrasdevices.data.remote.ApiConfig
+import org.siepmann.intelbrasdevices.di.ApiConfig
 import org.siepmann.intelbrasdevices.di.initKoin
-import org.siepmann.intelbrasdevices.domain.OfflineSync
+import org.siepmann.intelbrasdevices.repository.OfflineSync
 
 class IntelbrasApplication : Application() {
     override fun onCreate() {

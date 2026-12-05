@@ -28,7 +28,7 @@
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
-		9D721E514ED5C857C22E65AD /* PBXFileSystemSynchronizedBuildFileExceptionSet */ = {
+		9D721E514ED5C857C22E65AD /* Exceptions for "iosApp" folder in "iosApp" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
 				Info.plist,
@@ -38,32 +38,20 @@
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
-		42EE163F2C8BF982AE803C8C /* Configuration */ = {
+		42EE163F2C8BF982AE803C8C /* Config */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
-			explicitFileTypes = {
-			};
-			explicitFolders = (
-			);
-			path = Configuration;
+			path = Config;
 			sourceTree = "<group>";
 		};
 		6F6D317B30C084B600E67DC2 /* iosAppTests */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
-			explicitFileTypes = {
-			};
-			explicitFolders = (
-			);
 			path = iosAppTests;
 			sourceTree = "<group>";
 		};
 		78155F0DC2A25B849F754829 /* iosApp */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			exceptions = (
-				9D721E514ED5C857C22E65AD /* PBXFileSystemSynchronizedBuildFileExceptionSet */,
-			);
-			explicitFileTypes = {
-			};
-			explicitFolders = (
+				9D721E514ED5C857C22E65AD /* Exceptions for "iosApp" folder in "iosApp" target */,
 			);
 			path = iosApp;
 			sourceTree = "<group>";
@@ -94,7 +82,7 @@
 		A6675132233264055E806E18 = {
 			isa = PBXGroup;
 			children = (
-				42EE163F2C8BF982AE803C8C /* Configuration */,
+				42EE163F2C8BF982AE803C8C /* Config */,
 				78155F0DC2A25B849F754829 /* iosApp */,
 				6F6D317B30C084B600E67DC2 /* iosAppTests */,
 				EF6C7898014B5B2A15F229EE /* Products */,
@@ -259,7 +247,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "if [ \"YES\" = \"$OVERRIDE_KOTLIN_BUILD_IDE_SUPPORTED\" ]; then\n  echo \"Skipping Gradle build task invocation due to OVERRIDE_KOTLIN_BUILD_IDE_SUPPORTED environment variable set to \\\"YES\\\"\"\n  exit 0\nfi\ncd \"$SRCROOT/..\"\n./gradlew :sharedLogic:embedAndSignAppleFrameworkForXcode\n";
+			shellScript = "if [ \"YES\" = \"$OVERRIDE_KOTLIN_BUILD_IDE_SUPPORTED\" ]; then\n  echo \"Skipping Gradle build task invocation due to OVERRIDE_KOTLIN_BUILD_IDE_SUPPORTED environment variable set to \\\"YES\\\"\"\n  exit 0\nfi\ncd \"$SRCROOT/..\"\n./gradlew :shared:embedAndSignAppleFrameworkForXcode\n";
 		};
 /* End PBXShellScriptBuildPhase section */
 
@@ -391,7 +379,7 @@
 		};
 		A5A87A94B42E245ECBDCCED4 /* Release */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReferenceAnchor = 42EE163F2C8BF982AE803C8C /* Configuration */;
+			baseConfigurationReferenceAnchor = 42EE163F2C8BF982AE803C8C /* Config */;
 			baseConfigurationReferenceRelativePath = Config.xcconfig;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
@@ -449,7 +437,7 @@
 		};
 		E061B4139681D9ABEBA2659D /* Debug */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReferenceAnchor = 42EE163F2C8BF982AE803C8C /* Configuration */;
+			baseConfigurationReferenceAnchor = 42EE163F2C8BF982AE803C8C /* Config */;
 			baseConfigurationReferenceRelativePath = Config.xcconfig;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;

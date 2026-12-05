@@ -39,14 +39,14 @@ jobs:
               - '.github/workflows/ci.yml'
             shared:
               - *common
-              - 'sharedLogic/**'
+              - 'shared/**'
             ios:
               - *common
-              - 'sharedLogic/**'
+              - 'shared/**'
               - 'iosApp/**'
             android:
               - *common
-              - 'sharedLogic/**'
+              - 'shared/**'
               - 'androidApp/**'
 
   shared:
@@ -73,10 +73,10 @@ jobs:
           restore-keys: konan-${{ runner.os }}-
 
       - name: Lint
-        run: ./gradlew :sharedLogic:ktlintCheck :sharedLogic:detekt
+        run: ./gradlew :shared:ktlintCheck :shared:detekt
 
       - name: Testes
-        run: ./gradlew :sharedLogic:iosSimulatorArm64Test
+        run: ./gradlew :shared:iosSimulatorArm64Test
 
   ios:
     needs: changes

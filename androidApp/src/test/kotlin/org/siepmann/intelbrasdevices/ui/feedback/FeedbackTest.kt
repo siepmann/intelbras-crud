@@ -7,9 +7,9 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.siepmann.intelbrasdevices.R
-import org.siepmann.intelbrasdevices.domain.DeviceError
-import org.siepmann.intelbrasdevices.domain.DeviceField
-import org.siepmann.intelbrasdevices.domain.WriteOutcome
+import org.siepmann.intelbrasdevices.models.DeviceError
+import org.siepmann.intelbrasdevices.models.DeviceField
+import org.siepmann.intelbrasdevices.repository.WriteOutcome
 
 @RunWith(RobolectricTestRunner::class)
 class FeedbackTest {

@@ -4,7 +4,7 @@ import androidx.annotation.StringRes
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import org.siepmann.intelbrasdevices.R
-import org.siepmann.intelbrasdevices.domain.WriteOutcome
+import org.siepmann.intelbrasdevices.repository.WriteOutcome
 import java.util.UUID
 
 /** Mensagem curta mostrada ao usuário depois de uma operação (sucesso ou erro). */

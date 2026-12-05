@@ -1,8 +1,8 @@
 package org.siepmann.intelbrasdevices.ui.feedback
 
 import org.siepmann.intelbrasdevices.R
-import org.siepmann.intelbrasdevices.domain.DeviceError
-import org.siepmann.intelbrasdevices.domain.DeviceField
+import org.siepmann.intelbrasdevices.models.DeviceError
+import org.siepmann.intelbrasdevices.models.DeviceField
 
 /** Traduz os erros do módulo compartilhado para mensagens em português. */
 object UserMessage {

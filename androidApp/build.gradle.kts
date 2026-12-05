@@ -25,7 +25,7 @@ fun localProperty(
 ): String = localProperties.getProperty(key, default)
 
 dependencies {
-    implementation(project(":sharedLogic"))
+    implementation(project(":shared"))
 
     implementation(platform(libs.compose.bom))
     implementation(libs.androidx.activity.compose)
