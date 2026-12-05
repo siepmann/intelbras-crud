@@ -51,7 +51,10 @@ class DeviceFormViewModel(
     fun updateInput(transform: (DeviceFormInput) -> DeviceFormInput) {
         mutableState.update { state ->
             val old = state.input
-            val new = limitPassword(transform(old))
+            val edited = transform(old)
+            // Na criação, trocar o tipo começa um formulário vazio; na edição o load() precisa manter os dados.
+            val startsOver = !isEditing && old.kind != edited.kind
+            val new = limitPassword(if (startsOver) DeviceFormInput(kind = edited.kind) else edited)
             state.copy(
                 input = new,
                 issues = clearEditedIssues(state, old, new),

@@ -82,6 +82,26 @@ class DeviceFormViewModelTest {
     }
 
     @Test
+    fun changeKind_shouldClearAllFields() {
+        val sut = makeSut()
+
+        sut.edit { it.copy(kind = DeviceKind.Video) }
+        sut.edit { it.copy(password = "12314") }
+        sut.edit { it.copy(name = "Sala") }
+        sut.edit { it.copy(macAddress = "AABBCCDDEEFF") }
+        sut.edit { it.copy(serial = "12h3vmn123") }
+        sut.edit { it.copy(username = "admin") }
+
+        sut.edit { it.copy(kind = DeviceKind.Alarm) }
+
+        assertTrue(sut.input.password.isEmpty())
+        assertTrue(sut.input.name.isEmpty())
+        assertTrue(sut.input.macAddress.isEmpty())
+        assertTrue(sut.input.serial.isEmpty())
+        assertTrue(sut.input.username.isEmpty())
+    }
+
+    @Test
     fun submit_withValidInput_shouldCreateAndNotifySaved() {
         val sut = makeSut()
         sut.edit { it.copy(name = "Central Sala") }

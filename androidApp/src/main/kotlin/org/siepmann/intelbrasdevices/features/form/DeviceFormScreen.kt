@@ -247,10 +247,12 @@ private fun PasswordField(
     onPasswordVisibleChange: (Boolean) -> Unit,
     keyboardType: KeyboardType,
 ) {
+    val kind = ui.input.kind
     AppTextField(
         title = stringResource(R.string.form_password),
         text = ui.input.password,
-        onTextChange = { value -> onInputChange { it.copy(password = value) } },
+        // Ao sair da tela, o campo do tipo anterior ainda pode reenviar o texto; essa escrita é ignorada.
+        onTextChange = { value -> onInputChange { if (it.kind == kind) it.copy(password = value) else it } },
         modifier = Modifier.fillMaxWidth(),
         error = errors[DeviceFormField.Password],
         isSecure = true,
